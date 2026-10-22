@@ -1,2 +1,43 @@
-Welcome to the Claude-Guardian wiki!
-1
+<!-- generated-by: tools/export_wiki.py -->
+# Claude-Guardian Wiki
+
+让 Agent 带着真实经验，陪你把 Claude 的使用环境准备好、查清楚、配稳。这里放面向用户的教程；规则、依据和脚本在[仓库](https://github.com/DUNHKpcc/Claude-Guardian)里。
+
+> 教程里的命令和路径只是起点：每个人的系统版本、应用版本和环境都不一样。让你的 Agent 先核对实际环境，再按差异调整；做不了的时候停下，不要硬来。不承诺免封。
+
+## 入门
+
+- [账号注册与养号节奏](账号注册与养号节奏)
+- [手机端防封要点](手机端防封要点)
+
+## 出口 IP
+
+- [固定出口 IP 的来源](固定出口-IP-的来源)
+- [整机统一出口 只走 IPv4](整机统一出口-只走-IPv4)
+
+## 三条路线
+
+- [本机路线 Clash 与防火墙](本机路线-Clash-与防火墙)
+- [VM 路线](VM-路线)
+- [VPS 路线](VPS-路线)
+- [线路优化](线路优化)
+
+## 清理
+
+- [macOS 清理教程](macOS-清理教程)
+- [Windows 清理](Windows-清理)
+
+## 所有者提供的教程
+
+- [VPS Claude 教程 文字版](VPS-Claude-教程-文字版)
+- [VPS 线路优化与家宽中转教程](VPS-线路优化与家宽中转教程)
+
+## 交流与反馈
+
+- Telegram 频道：[https://t.me/+q4D4_Qf_FIs5NDk1](https://t.me/+q4D4_Qf_FIs5NDk1)
+- QQ：1048450370
+- 问题反馈：[Issues](https://github.com/DUNHKpcc/Claude-Guardian/issues)
+
+不要在频道、群或 Issue 里发真实账号、凭据、订阅链接、节点密码或完整代理配置。
+
+页面由仓库 `tools/export_wiki.py` 生成（提交 `31f8f43`）。
