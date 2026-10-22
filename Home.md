@@ -37,7 +37,8 @@
 - Telegram 频道：[https://t.me/+q4D4_Qf_FIs5NDk1](https://t.me/+q4D4_Qf_FIs5NDk1)
 - QQ：1048450370
 - 问题反馈：[Issues](https://github.com/DUNHKpcc/Claude-Guardian/issues)
+- 你在自己环境里用过某一项？[真机使用反馈](https://github.com/DUNHKpcc/Claude-Guardian/issues/new?template=device-report.yml)（作者只在一台 Mac 上验证过，其余由使用者验证，成功或失败都有用）
 
 不要在频道、群或 Issue 里发真实账号、凭据、订阅链接、节点密码或完整代理配置。
 
-页面由仓库 `tools/export_wiki.py` 生成（提交 `54b98ab`）。
+页面由仓库 `tools/export_wiki.py` 生成（提交 `2f967de`）。
