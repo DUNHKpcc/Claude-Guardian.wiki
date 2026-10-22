@@ -1,9 +1,9 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `31f8f43`）。**请到仓库修改，不要直接改 wiki**，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `54b98ab`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：固定出口 IP 的三种来源（所有者指定，2026-10-21）
 
-**适用范围：** 只在用户已经选择**本机**运行路线（见 [R-LOCAL](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md)）、并要把出口固定为一个 IP 之后使用。选 VM 或 VPS 路线时不触发本文。目标与[现行整机统一路径](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#ipv4-only-policy)一致：所有流量走同一个指定出口，不泄漏。
+<strong>适用范围：</strong> 只在用户已经选择<strong>本机</strong>运行路线（见 [R-LOCAL](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md)）、并要把出口固定为一个 IP 之后使用。选 VM 或 VPS 路线时不触发本文。目标与[现行整机统一路径](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#ipv4-only-policy)一致：所有流量走同一个指定出口，不泄漏。
 
 本文只讲“怎么得到一个稳定、干净的出口 IP”。Agent 提供方案，并可在用户给出服务器访问后部署（如 3x-ui）；不代买、不代付款。部署按备份、差异展示和[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)执行，付款由用户本人完成；面板账号密码和节点链接由用户本人保存，Agent 不读取、不回显。
 
@@ -11,28 +11,28 @@
 
 | 来源 | 优点 | 缺点 |
 | --- | --- | --- |
-| **纯净机场 IP** | 方便，折腾度低 | 纯净、优质的线路价格高；多人共用，风险高 |
-| **自建梯** | 价格合适，IP 纯净度高，线路自选；可搭配家宽出口 | 折腾度高 |
-| **家宽拼车** | 价格合适，适合小白 | 容易遇到“黑车”；渠道沟通不方便 |
+| <strong>纯净机场 IP</strong> | 方便，折腾度低 | 纯净、优质的线路价格高；多人共用，风险高 |
+| <strong>自建梯</strong> | 价格合适，IP 纯净度高，线路自选；可搭配家宽出口 | 折腾度高 |
+| <strong>家宽拼车</strong> | 价格合适，适合小白 | 容易遇到“黑车”；渠道沟通不方便 |
 
 ## 推荐
 
-- **用 Max：推荐自建梯。** 综合价格、纯净度和线路，最推荐。
-- **用 Pro：推荐机场。** 省心，折腾度低。
+- <strong>用 Max：推荐自建梯。</strong> 综合价格、纯净度和线路，最推荐。
+- <strong>用 Pro：推荐机场。</strong> 省心，折腾度低。
 
 ## 教程范围
 
-- **机场**：本项目不提供机场推荐或教程，请用户自己上网搜索，并自行判断商家、价格和风险；Agent 可按 [补充资料来源](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/SKILL.md#agent-补充资料来源) 帮忙检索讨论，只列出带来源和日期的信息，不替商家背书。
-- **家宽拼车**：同样不提供渠道和教程，请用户自己搜索；Agent 只提醒上表的风险（黑车、渠道沟通不便），不推荐具体卖家。所有者指路：**家宽拼车去 IDC Flare 找，家宽去 Linux.do（L 站）的 VPS 分区找**（[家宽总结篇](https://linux.do/t/topic/585764)）；Agent 可在这些渠道检索并带来源汇报，邀请码、返佣和推广只当线索。
-- **自建梯**：只给下面的简短提示词，不展开成完整教程。
+- <strong>机场</strong>：本项目不提供机场推荐或教程，请用户自己上网搜索，并自行判断商家、价格和风险；Agent 可按 [补充资料来源](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/SKILL.md#agent-补充资料来源) 帮忙检索讨论，只列出带来源和日期的信息，不替商家背书。
+- <strong>家宽拼车</strong>：同样不提供渠道和教程，请用户自己搜索；Agent 只提醒上表的风险（黑车、渠道沟通不便），不推荐具体卖家。所有者指路：<strong>家宽拼车去 IDC Flare 找，家宽去 Linux.do（L 站）的 VPS 分区找</strong>（[家宽总结篇](https://linux.do/t/topic/585764)）；Agent 可在这些渠道检索并带来源汇报，邀请码、返佣和推广只当线索。
+- <strong>自建梯</strong>：只给下面的简短提示词，不展开成完整教程。
 
 ## 自建梯提示词（简版）
 
 自建梯可以按下面的组合去搜索教程和搭建：
 
-1. **服务端面板**：3x-ui。
-2. **VPS**：选 CN2 GIA 等优化线路的 VPS；可选再叠加**家宽出口**。VPS 的选择见下一节的推荐报告。
-3. **客户端**：
+1. <strong>服务端面板</strong>：3x-ui。
+2. <strong>VPS</strong>：选 CN2 GIA 等优化线路的 VPS；可选再叠加<strong>家宽出口</strong>。VPS 的选择见下一节的推荐报告。
+3. <strong>客户端</strong>：
    - iOS：小火箭（Shadowrocket）
    - Android：FlClash
    - 桌面端：Clash Verge 或 FlClash
@@ -43,11 +43,11 @@ Agent 说明方向和需要注意的点；用户买好 VPS 并给出访问方式
 
 所有者提供了三类 VPS 推荐报告，见 [VPS 推荐报告索引](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/vps-recommendations/INDEX.md)：
 
-- **业务**：AWS、Azure、DMIT 等通用机房 VPS。
-- **性价比**：VMISS、VMRACK、千宿网络、搬瓦工。
-- **高端家宽**：NodeMach、AaITR、QQPW、ResidentialVPS、ZoroCloud 等，对应“自建梯搭配家宽出口”。报告里提到家宽 VPS 国内直连丢包较重时宜配线路机中转。
+- <strong>业务</strong>：AWS、Azure、DMIT 等通用机房 VPS。
+- <strong>性价比</strong>：VMISS、VMRACK、千宿网络、搬瓦工。
+- <strong>高端家宽</strong>：NodeMach、AaITR、QQPW、ResidentialVPS、ZoroCloud 等，对应“自建梯搭配家宽出口”。报告里提到家宽 VPS 国内直连丢包较重时宜配线路机中转。
 
-**这些报告是所有者提供的参考来源，相关回答要主动附上对应报告的链接（见 SKILL.md 的资料随答附带）。** 使用边界：报告里的价格、配置、测试都是历史记录；星级是报告作者的推荐指数，不是验证结论。购买前到商家官网核验当前价格、库存、条款和 IP 状态。千宿网络、NodeMach 两份报告含商家推广或邀请链接，不作排序理由。
+<strong>这些报告是所有者提供的参考来源，相关回答要主动附上对应报告的链接（见 SKILL.md 的资料随答附带）。</strong> 使用边界：报告里的价格、配置、测试都是历史记录；星级是报告作者的推荐指数，不是验证结论。购买前到商家官网核验当前价格、库存、条款和 IP 状态。千宿网络、NodeMach 两份报告含商家推广或邀请链接，不作排序理由。
 
 ## 线路优化
 

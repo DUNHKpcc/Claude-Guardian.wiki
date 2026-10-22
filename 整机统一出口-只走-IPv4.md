@@ -1,11 +1,11 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `31f8f43`）。**请到仓库修改，不要直接改 wiki**，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `54b98ab`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
-适用：用户已选**本机路线**，出口 IP 已经定了来源（见[固定出口 IP 的来源](固定出口-IP-的来源)），要让这台电脑**所有普通应用的公网流量都走同一个 IPv4 出口，不出现 IPv6**。口径与[现行整机统一路径](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#ipv4-only-policy)一致。
+适用：用户已选<strong>本机路线</strong>，出口 IP 已经定了来源（见[固定出口 IP 的来源](固定出口-IP-的来源)），要让这台电脑<strong>所有普通应用的公网流量都走同一个 IPv4 出口，不出现 IPv6</strong>。口径与[现行整机统一路径](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#ipv4-only-policy)一致。
 
-分工：**配置**由 Agent 按分级授权做；**判定**由 `scripts/egress_verifier.py` 根据 Agent 实际观察到的证据给出，它只读、不采集、不改任何东西。判定通过只说明这些观察成立，不代表平台认可、不代表 IP 纯净、不承诺免封。
+分工：<strong>配置</strong>由 Agent 按分级授权做；<strong>判定</strong>由 `scripts/egress_verifier.py` 根据 Agent 实际观察到的证据给出，它只读、不采集、不改任何东西。判定通过只说明这些观察成立，不代表平台认可、不代表 IP 纯净、不承诺免封。
 
 ## 1. 要达到什么
 
@@ -14,12 +14,12 @@
 3. 规则最后兜底走代理，没有写进规则的直连例外。
 4. 浏览器、终端、其他应用、后台服务取样的出口 IPv4 都一致（等于预期出口）。
 5. IPv6 探测不可达，WebRTC 没有真实地址，DNS 没有泄漏。
-6. 停掉代理核心后**没有任何直连**（故障演练）。
+6. 停掉代理核心后<strong>没有任何直连</strong>（故障演练）。
 7. 重启、睡眠唤醒、换网之后再验一次，才算持续保护有证据。
 
 ## 2. 配置（Clash Verge）
 
-**Clash Verge 的 TUN 和 DNS 开关由客户端设置生成运行时配置，会覆盖同名字段，所以 TUN、DNS 优先在客户端设置界面里改；** 改完用运行时配置读回确认，以当前版本的实际行为为准。合并文件（Merge）里放下面两处：
+<strong>Clash Verge 的 TUN 和 DNS 开关由客户端设置生成运行时配置，会覆盖同名字段，所以 TUN、DNS 优先在客户端设置界面里改；</strong> 改完用运行时配置读回确认，以当前版本的实际行为为准。合并文件（Merge）里放下面两处：
 
 ```yaml
 ipv6: false
@@ -29,11 +29,11 @@ rules:
   - MATCH,<代理组名>
 ```
 
-**注意：**客户端设置界面只有在对应开关启用时才覆盖合并文件里的同名字段（真机核实：TUN 总开关来自 `enable_tun_mode`，DNS 覆写来自 `enable_dns_settings`，两者启用时界面里的 `tun:`、`dns:` 段与最终运行配置一致）；改完以运行时配置读回为准。**严格路由默认可能是关的**：关着时停掉代理核心，流量会回落直连，fail-closed 就要靠 LuLu 或系统防火墙拦直连，建议在界面里开启严格路由作为第二道防线。
+<strong>注意：</strong>客户端设置界面只有在对应开关启用时才覆盖合并文件里的同名字段（真机核实：TUN 总开关来自 `enable_tun_mode`，DNS 覆写来自 `enable_dns_settings`，两者启用时界面里的 `tun:`、`dns:` 段与最终运行配置一致）；改完以运行时配置读回为准。<strong>严格路由默认可能是关的</strong>：关着时停掉代理核心，流量会回落直连，fail-closed 就要靠 LuLu 或系统防火墙拦直连，建议在界面里开启严格路由作为第二道防线。
 
 客户端设置里对应：TUN 模式开启，严格路由（strict-route）开启；DNS 开启、IPv6 关闭、增强模式 fake-ip；`dns-hijack` 接管 53 端口。Fake-IP 的边界和回滚后清 DNS 缓存见 [macOS DNS 经验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/macos-dns-case-lessons.md) 和 [agent-remediation 第 10 条](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)。
 
-规则里**不要保留** `GEOIP,CN,DIRECT` 之类的直连规则，除非用户明确要这个例外；例外要逐条列出（目的范围、协议、原因），判定里 `direct_exceptions` 填 `listed`，没列清楚的填 `unlisted`，会判失败。
+规则里<strong>不要保留</strong> `GEOIP,CN,DIRECT` 之类的直连规则，除非用户明确要这个例外；例外要逐条列出（目的范围、协议、原因），判定里 `direct_exceptions` 填 `listed`，没列清楚的填 `unlisted`，会判失败。
 
 ## 3. 怎么做（按档位）
 
@@ -43,15 +43,15 @@ rules:
 | 出变更卡：原值→新值、影响（局域网、VPN、DNS）、备份、恢复 | A | |
 | 改 Clash Verge 合并文件和客户端 TUN／DNS 设置 | B | 计划批准一次；先备份，改后读回；失败自动恢复原值 |
 | 退出和重启 Clash Verge | B | 写文件前先退出，改完再启动 |
-| 关闭网卡 IPv6 | **C** | 先确认节点外层不依赖 IPv6；当场确认；见下 |
-| 默认出站阻止／killswitch | **C** | 见[本机防火墙提示词](本机路线-Clash-与防火墙) |
-| 故障演练（停代理核心） | B（本机且用户在场）／**C**（远程或唯一入口） | |
+| 关闭网卡 IPv6 | <strong>C</strong> | 先确认节点外层不依赖 IPv6；当场确认；见下 |
+| 默认出站阻止／killswitch | <strong>C</strong> | 见[本机防火墙提示词](本机路线-Clash-与防火墙) |
+| 故障演练（停代理核心） | B（本机且用户在场）／<strong>C</strong>（远程或唯一入口） | |
 
-**Mac：** 写合并文件时，Agent 先 `cp` 备份到用户目录下的私有备份文件夹，写后读回对比哈希；规则扩展（rules-prepend）有内置写入适配器，见 [Mac 修复链](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#mac-修复链clash-verge-rev-258-的-rules-扩展)，合并文件和客户端设置没有，按上面方式处理。
+<strong>Mac：</strong> 写合并文件时，Agent 先 `cp` 备份到用户目录下的私有备份文件夹，写后读回对比哈希；规则扩展（rules-prepend）有内置写入适配器，见 [Mac 修复链](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#mac-修复链clash-verge-rev-258-的-rules-扩展)，合并文件和客户端设置没有，按上面方式处理。
 
-**Windows：** 没有内置写入引擎，由 Agent 按提示词操作：配置在 `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev\` 下，改前 `Copy-Item` 到私有备份目录，改后 `Get-FileHash` 读回，出问题用备份恢复；TUN 要管理员权限，系统弹窗由用户确认。Windows 防火墙见[本机防火墙提示词](本机路线-Clash-与防火墙)，网卡 IPv6 见 [Windows 网卡 IPv6 提示词](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)。
+<strong>Windows：</strong> 没有内置写入引擎，由 Agent 按提示词操作：配置在 `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev\` 下，改前 `Copy-Item` 到私有备份目录，改后 `Get-FileHash` 读回，出问题用备份恢复；TUN 要管理员权限，系统弹窗由用户确认。Windows 防火墙见[本机防火墙提示词](本机路线-Clash-与防火墙)，网卡 IPv6 见 [Windows 网卡 IPv6 提示词](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)。
 
-**关闭网卡 IPv6（C 档）：** Mac 先 `networksetup -listallnetworkservices` 列出服务名，再 `networksetup -setv6off "<服务名>"`，恢复用 `networksetup -setv6automatic "<服务名>"`。核心 `ipv6: false` 已经挡住代理里的 IPv6，关网卡是更强的一层，不是必须；不关会在判定里留一条建议 `OS_IPV6_NOT_DISABLED`。
+<strong>关闭网卡 IPv6（C 档）：</strong> Mac 先 `networksetup -listallnetworkservices` 列出服务名，再 `networksetup -setv6off "<服务名>"`，恢复用 `networksetup -setv6automatic "<服务名>"`。核心 `ipv6: false` 已经挡住代理里的 IPv6，关网卡是更强的一层，不是必须；不关会在判定里留一条建议 `OS_IPV6_NOT_DISABLED`。
 
 ## 4. 取证（Agent 实际执行，不替用户编造）
 
@@ -65,13 +65,13 @@ rules:
 | 系统 IPv6 状态 | `networksetup -getinfo "<服务名>"` | `Get-NetIPInterface -AddressFamily IPv6` |
 | 故障演练 | 退出 Clash Verge 或停核心，`curl` 和浏览器应全部失败；再启动应恢复 | 同左 |
 
-**IPv6 探测的两种结果要分清：**`curl -6` 失败，或者**返回的其实是 IPv4 字符串**（TUN 下 IPv6 连接被代理核心接管、从代理的 IPv4 出口出去），都记 `ipv6_probe: unreachable`，不要把这个 IPv4 字符串当成 IPv6 样本填进 `samples`（判定器会因此拒绝）；只有返回真正的 IPv6 地址，才是 `reachable` 并填 `family: ipv6` 样本，判 `violated`。
+<strong>IPv6 探测的两种结果要分清：</strong>`curl -6` 失败，或者<strong>返回的其实是 IPv4 字符串</strong>（TUN 下 IPv6 连接被代理核心接管、从代理的 IPv4 出口出去），都记 `ipv6_probe: unreachable`，不要把这个 IPv4 字符串当成 IPv6 样本填进 `samples`（判定器会因此拒绝）；只有返回真正的 IPv6 地址，才是 `reachable` 并填 `family: ipv6` 样本，判 `violated`。
 
 AAAA 为空、`curl -4` 成功、一次 HTTPS 成功都不能单独证明整机通过；故障演练里不能让本来就断网的状态冒充"没有直连"。
 
 ## 5. 判定
 
-把观察写成证据文件（**放在私有临时目录，含出口 IP，不提交、不上传，用完删除**），再运行：
+把观察写成证据文件（<strong>放在私有临时目录，含出口 IP，不提交、不上传，用完删除</strong>），再运行：
 
 ```
 python scripts/egress_verifier.py check --input <证据文件.json>
@@ -116,7 +116,7 @@ python scripts/egress_verifier.py check --input <证据文件.json>
 
 ## 7. 限制
 
-- 这套流程**没有在真实设备上跑过**；判定只相信 Agent 提供的观察。
+- 这套流程<strong>没有在真实设备上跑过</strong>；判定只相信 Agent 提供的观察。
 - Windows 没有带事务的写入引擎，靠备份和读回哈希，不是原子替换。
 - IPv4 不可用时报告不可用，不回退到 IPv6，也不自动换节点。
 - 同一代理链不保证同一公网 IP，样本一致只支持实际测量的范围；IP 漂移要告知用户并复验。

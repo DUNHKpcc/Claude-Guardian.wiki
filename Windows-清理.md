@@ -1,11 +1,11 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `31f8f43`）。**请到仓库修改，不要直接改 wiki**，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `54b98ab`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Windows：Claude 本机数据清理（Agent 提示词，无内置宿主）
 
-适用：用户在 **Windows** 上要清理 Claude Code 或 Claude 桌面端的本地数据。**Windows 没有内置清理宿主和事务引擎**（macOS 才有 `native_cleanup_mac.py`），全部由 Agent 按本文用 PowerShell 一步一步做，每一步按[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)。路径和行为来自 Claude 官方文档，官方没写的地方明确标出，不凭记忆补。
+适用：用户在 <strong>Windows</strong> 上要清理 Claude Code 或 Claude 桌面端的本地数据。<strong>Windows 没有内置清理宿主和事务引擎</strong>（macOS 才有 `native_cleanup_mac.py`），全部由 Agent 按本文用 PowerShell 一步一步做，每一步按[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)。路径和行为来自 Claude 官方文档，官方没写的地方明确标出，不凭记忆补。
 
-**硬规则：**
+<strong>硬规则：</strong>
 - 不要由正在使用这些目录的 Claude Code 或 Claude 桌面端自己来执行；请用户在普通 PowerShell 或 Codex 里做。
 - 不永久删除：移走的东西进私有隔离目录，可还原。
 - 不轮换设备标识（`userID`、`machineID`）。不承诺解封或解除关联。
@@ -25,17 +25,17 @@
 | 会话临时目录 | `%TEMP%\claude\<project>\<session-id>\scratchpad\` | [claude-directory](https://code.claude.com/docs/en/claude-directory#session-scratchpad-directory) |
 | Claude 桌面端配置、日志 | `%APPDATA%\Claude\claude_desktop_config.json`、`%APPDATA%\Claude\logs` | [MCP：连接本地服务器](https://modelcontextprotocol.io/docs/develop/connect-local-servers) |
 
-**官方没有写出的：**桌面端其余本地数据（登录状态、网页存储、MSIX 包的本地应用数据）的具体路径。[部署指南](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)只说安装器的自动修复会删除“上一个包的本地应用数据，包括应用设置”，聊天记录和你自己文件夹里的文件不受影响。所以先用只读命令列出实际有什么（第 3 步），拿给用户看，**不按猜测的路径动手**。
+<strong>官方没有写出的：</strong>桌面端其余本地数据（登录状态、网页存储、MSIX 包的本地应用数据）的具体路径。[部署指南](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)只说安装器的自动修复会删除“上一个包的本地应用数据，包括应用设置”，聊天记录和你自己文件夹里的文件不受影响。所以先用只读命令列出实际有什么（第 3 步），拿给用户看，<strong>不按猜测的路径动手</strong>。
 
 ## 2. 分档（沿用 macOS 宿主的划分）
 
-**可再生，低风险**（官方说删除“没有用户可见损失”或会自动重新获取）：`%USERPROFILE%\.claude\` 下的 `cache`、`stats-cache.json`（只丢 `/usage` 历史合计）、`telemetry`、`usage-data`、`usage.jsonl`、`usage.with-fix.jsonl`、`remote-settings.json`、`policy-limits.json` 和它的 `.stamp.json`、`shell-snapshots`，以及旧版本遗留目录 `statsig`、`logs`、`image-cache`；桌面端的 `%APPDATA%\Claude\logs`。
+<strong>可再生，低风险</strong>（官方说删除“没有用户可见损失”或会自动重新获取）：`%USERPROFILE%\.claude\` 下的 `cache`、`stats-cache.json`（只丢 `/usage` 历史合计）、`telemetry`、`usage-data`、`usage.jsonl`、`usage.with-fix.jsonl`、`remote-settings.json`、`policy-limits.json` 和它的 `.stamp.json`、`shell-snapshots`，以及旧版本遗留目录 `statsig`、`logs`、`image-cache`；桌面端的 `%APPDATA%\Claude\logs`。
 
-**桌面端持久数据，含登录状态：**`%APPDATA%\Claude` 下除 `claude_desktop_config.json` 以外的内容。**`claude_desktop_config.json` 是你的 MCP 服务器配置，默认保留，**要动它必须单独说明并确认。
+<strong>桌面端持久数据，含登录状态：</strong>`%APPDATA%\Claude` 下除 `claude_desktop_config.json` 以外的内容。<strong>`claude_desktop_config.json` 是你的 MCP 服务器配置，默认保留，</strong>要动它必须单独说明并确认。
 
-**始终保护，不进入任何清理范围：**`%USERPROFILE%\.claude` 整个目录，以及里面的 `projects`（对话记录和自动记忆）、`history.jsonl`、`file-history`、`settings.json`、`settings.local.json`、`CLAUDE.md`、`skills`、`plugins`、`commands`、`agents`、`agent-memory`、`hooks`、`rules`、`output-styles`、`workflows`、`mcp-servers`、`keybindings.json`、`themes`、`plans`、`tasks`、`todos`、`uploads`、`debug`、`session-env`、`sessions`、`backups`、`jobs`、`daemon`、`.credentials.json`。官方也明确说：不要单独删 `settings.json`、`plugins`，不要删 `~/.claude.json`，除非你要彻底清掉账号、偏好和插件。
+<strong>始终保护，不进入任何清理范围：</strong>`%USERPROFILE%\.claude` 整个目录，以及里面的 `projects`（对话记录和自动记忆）、`history.jsonl`、`file-history`、`settings.json`、`settings.local.json`、`CLAUDE.md`、`skills`、`plugins`、`commands`、`agents`、`agent-memory`、`hooks`、`rules`、`output-styles`、`workflows`、`mcp-servers`、`keybindings.json`、`themes`、`plans`、`tasks`、`todos`、`uploads`、`debug`、`session-env`、`sessions`、`backups`、`jobs`、`daemon`、`.credentials.json`。官方也明确说：不要单独删 `settings.json`、`plugins`，不要删 `~/.claude.json`，除非你要彻底清掉账号、偏好和插件。
 
-**不在范围：**卸载程序（用 `winget uninstall` 或系统设置，单独确认）、凭据（见第 6 步）、浏览器站点数据、永久删除。
+<strong>不在范围：</strong>卸载程序（用 `winget uninstall` 或系统设置，单独确认）、凭据（见第 6 步）、浏览器站点数据、永久删除。
 
 ## 3. 只读审计（A 档，范围确认后自行做）
 
@@ -54,7 +54,7 @@ Get-AppxPackage | Where-Object { $_.Name -match 'Claude' } | Select-Object Name,
 Get-ChildItem "$env:LOCALAPPDATA\Packages" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Claude' } | Select-Object FullName
 ```
 
-把结果列给用户，包括哪些路径存在、各自属于哪一档。**有进程在运行就停，请用户先退出所有 Claude、VS Code 里的 Claude Code 和终端会话。**
+把结果列给用户，包括哪些路径存在、各自属于哪一档。<strong>有进程在运行就停，请用户先退出所有 Claude、VS Code 里的 Claude Code 和终端会话。</strong>
 
 ## 4. 备份（B 档，整个计划批准一次）
 
@@ -76,7 +76,7 @@ $b = Get-ChildItem -LiteralPath (Join-Path $backup 'root-0000') -Recurse -Force 
 
 ## 5. 隔离（C 档，当场确认）
 
-确认页必须逐项写明：要移走的每个目录及档位、受保护内容、隔离目录、备份位置、后果（桌面端会像新安装一样启动，登录状态丢失）、恢复办法。**你在对话里明确回复后才执行。**Windows 没有 macOS 那样的终端确认短语，沉默和超时都不算同意，Agent 不能自己批准。
+确认页必须逐项写明：要移走的每个目录及档位、受保护内容、隔离目录、备份位置、后果（桌面端会像新安装一样启动，登录状态丢失）、恢复办法。<strong>你在对话里明确回复后才执行。</strong>Windows 没有 macOS 那样的终端确认短语，沉默和超时都不算同意，Agent 不能自己批准。
 
 ```powershell
 $q = "$env:USERPROFILE\.claude-guardian\quarantine\$ref"
@@ -88,7 +88,7 @@ Move-Item -LiteralPath $src -Destination (Join-Path $q 'root-0000')
 
 移完核对：受保护路径仍在、`history.jsonl` 和 `projects` 没动、隔离目录里的内容与备份一致。
 
-**还原（单独再确认一次）：**
+<strong>还原（单独再确认一次）：</strong>
 
 ```powershell
 $orig = (Get-Content -LiteralPath (Join-Path $q 'root-0000.path') -Raw).Trim()
@@ -97,13 +97,13 @@ Move-Item -LiteralPath (Join-Path $q 'root-0000') -Destination $orig
 
 ## 6. 退出登录与凭据（C 档，单独确认）
 
-- **Claude Code：**登录凭据在 `%USERPROFILE%\.claude\.credentials.json`。官方的退出办法是在 Claude Code 里输入 `/logout`，那属于运行 Claude（PC1）。要在不运行 Claude 的情况下退出登录，只能移走这个文件：它属于凭据，先说明后果（需要重新登录），备份后再移，单独确认。
-- **Claude 桌面端：**清掉 `%APPDATA%\Claude` 里的持久数据就会退出登录（第 5 步），官方没有单独的退出路径文档。
+- <strong>Claude Code：</strong>登录凭据在 `%USERPROFILE%\.claude\.credentials.json`。官方的退出办法是在 Claude Code 里输入 `/logout`，那属于运行 Claude（PC1）。要在不运行 Claude 的情况下退出登录，只能移走这个文件：它属于凭据，先说明后果（需要重新登录），备份后再移，单独确认。
+- <strong>Claude 桌面端：</strong>清掉 `%APPDATA%\Claude` 里的持久数据就会退出登录（第 5 步），官方没有单独的退出路径文档。
 - Windows 凭据管理器里是否有 Claude 条目，官方文档没有写。如需检查，只读：`cmdkey /list`，把包含 `Claude` 的目标名列给用户看；删除用 `cmdkey /delete:<目标名>`，C 档，不可恢复，且不读取内容。
 
 ## 7. 最小提示词模式（可选，C 档）
 
-`CLAUDE_CODE_SIMPLE=1`（官方环境变量，等同 `--bare`）：最小系统提示词，只保留 Bash、文件读写工具，不自动发现 hooks、skills、plugins、MCP、自动记忆和 CLAUDE.md；**不读取 OAuth 令牌和钥匙串凭据，认证只能用 `ANTHROPIC_API_KEY` 或 `apiKeyHelper`，订阅登录在此模式下不可用。**修改 `%USERPROFILE%\.claude\settings.json` 的 `env`：先备份文件，用结构化 JSON 工具改（PowerShell 的 `ConvertTo-Json` 必须加 `-Depth 100`，否则嵌套内容会被截断），只增删这一个键，改完对比其余键完全一致。
+`CLAUDE_CODE_SIMPLE=1`（官方环境变量，等同 `--bare`）：最小系统提示词，只保留 Bash、文件读写工具，不自动发现 hooks、skills、plugins、MCP、自动记忆和 CLAUDE.md；<strong>不读取 OAuth 令牌和钥匙串凭据，认证只能用 `ANTHROPIC_API_KEY` 或 `apiKeyHelper`，订阅登录在此模式下不可用。</strong>修改 `%USERPROFILE%\.claude\settings.json` 的 `env`：先备份文件，用结构化 JSON 工具改（PowerShell 的 `ConvertTo-Json` 必须加 `-Depth 100`，否则嵌套内容会被截断），只增删这一个键，改完对比其余键完全一致。
 
 ## 8. 官方的项目级清理
 
@@ -115,4 +115,4 @@ Move-Item -LiteralPath (Join-Path $q 'root-0000') -Destination $orig
 
 ## 10. 限制
 
-没有内置宿主，所以没有进程独占、没有模块自带的哈希清单，也没有终端确认短语，同意靠对话里的明确回复。命令是 PowerShell 的常规用法，**没有在真实 Windows 机器上跑过**；首次使用先用 `-WhatIf`（`Move-Item`、`Copy-Item` 支持）演练。桌面端的 MSIX 数据路径要在审计里看到实际结果后再用。
+没有内置宿主，所以没有进程独占、没有模块自带的哈希清单，也没有终端确认短语，同意靠对话里的明确回复。命令是 PowerShell 的常规用法，<strong>没有在真实 Windows 机器上跑过</strong>；首次使用先用 `-WhatIf`（`Move-Item`、`Copy-Item` 支持）演练。桌面端的 MSIX 数据路径要在审计里看到实际结果后再用。

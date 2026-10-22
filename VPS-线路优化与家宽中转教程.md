@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/R02-vps-line-optimization.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/R02-vps-line-optimization.md) 自动生成（提交 `31f8f43`）。**请到仓库修改，不要直接改 wiki**，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/R02-vps-line-optimization.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/R02-vps-line-optimization.md) 自动生成（提交 `54b98ab`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VPS 线路优化与家宽中转教程
 
@@ -7,7 +7,7 @@
 > 推荐指数：🌟🌟🌟🌟 / 5；适用方向：业务。
 > 评分针对“美西优化线路机＋固定家宽出口”方案：连接与出口可以分别选择，但增加了一台机器的成本和维护工作。
 
-**先选好线路，再考虑中转，最后按需要调整 TCP 和桌面画质。** 对 Claude 浏览器和远程桌面，更值得关注的是晚高峰连接稳定、操作响应及时、实际出口符合预期，而不是一次测速跑得多高。
+<strong>先选好线路，再考虑中转，最后按需要调整 TCP 和桌面画质。</strong> 对 Claude 浏览器和远程桌面，更值得关注的是晚高峰连接稳定、操作响应及时、实际出口符合预期，而不是一次测速跑得多高。
 
 本文结合 Linux.do、NodeSeek、V2EX 的教程与讨论整理；命令按项目文档核对。属于操作指南，没有在你的服务器上执行配置或产生新的实测成绩。
 
@@ -21,7 +21,7 @@
 | 桌面能用，但网站看到的 IP 不对 | 配置浏览器的出站代理 |
 | 画面卡，CPU 同时很高 | 降低分辨率和画质，检查浏览器及桌面负载 |
 
-**BBR 调整 TCP 拥塞控制，不能把普通线路变成 CN2 GIA；更换 DNS 也不会直接替换运营商的国际路由。** [Linux 内核说明](https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html)明确区分了拥塞控制等 TCP 参数。
+<strong>BBR 调整 TCP 拥塞控制，不能把普通线路变成 CN2 GIA；更换 DNS 也不会直接替换运营商的国际路由。</strong> [Linux 内核说明](https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html)明确区分了拥塞控制等 TCP 参数。
 
 ## 二、选美西与三网优化：看自己的那条路
 
@@ -46,7 +46,7 @@
 
 ## 三、两种搭配方法
 
-约定 **A＝优化线路 VPS，B＝家宽出口 VPS**。
+约定 <strong>A＝优化线路 VPS，B＝家宽出口 VPS</strong>。
 
 ### 方案 A：浏览器放在 A，网站请求从 B 出去
 
@@ -70,7 +70,7 @@
 
 ![单端中转：客户端加密，中转机用 realm 透明转发，出口机解密](https://github.com/DUNHKpcc/Claude-Guardian/raw/main/skills/claude-guardian/sources/R02-images/single-relay.png)
 
-**把连接桌面的入口转发了，不等于把浏览器的出口改了。** [NodeSeek 的 Realm 功能说明](https://www.nodeseek.com/post-391214-1)也区分了端口转发与链式代理。先确定程序运行在哪台机器，再决定在哪里配置出站。
+<strong>把连接桌面的入口转发了，不等于把浏览器的出口改了。</strong> [NodeSeek 的 Realm 功能说明](https://www.nodeseek.com/post-391214-1)也区分了端口转发与链式代理。先确定程序运行在哪台机器，再决定在哪里配置出站。
 
 ## 四、推荐入门操作：用 SSH 连接家宽出口
 
@@ -78,7 +78,7 @@
 
 ### 1. 在 A 上建立 SOCKS5 入口
 
-在 **A 的终端**执行，填写 B 的 SSH 端口、用户和地址：
+在 <strong>A 的终端</strong>执行，填写 B 的 SSH 端口、用户和地址：
 
 ```bash
 ssh -N -D 127.0.0.1:1080 -p B_SSH_PORT \
@@ -94,7 +94,7 @@ ssh -N -D 127.0.0.1:1080 -p B_SSH_PORT \
 - 地址：`127.0.0.1`；端口：`1080`。
 - 浏览器支持时，启用通过 SOCKS5 解析域名。
 
-这里的 `127.0.0.1` 指 **A 自己**。如果浏览器运行在容器里，容器的本地地址指向容器，需要另行配置可达的代理地址，不能直接照填。
+这里的 `127.0.0.1` 指 <strong>A 自己</strong>。如果浏览器运行在容器里，容器的本地地址指向容器，需要另行配置可达的代理地址，不能直接照填。
 
 ### 3. 确认出口
 
@@ -106,7 +106,7 @@ curl --proxy socks5h://127.0.0.1:1080 https://api.ipify.org
 
 返回值应为 B 的预期公网出口；NAT 产品的公网出口可能与 SSH 入口不同。`socks5h` 让该请求的域名由代理端解析，见 [curl 说明](https://curl.se/docs/manpage.html#--socks5-hostname)。
 
-再在**已设置代理的浏览器**中确认出口。curl 成功只证明这一条请求走通，不能证明浏览器的 DNS、WebRTC 或其他进程全部使用同一出口。最后以实际网站访问结果验收；IP 标签和解锁脚本不能保证 Claude 账号状态。
+再在<strong>已设置代理的浏览器</strong>中确认出口。curl 成功只证明这一条请求走通，不能证明浏览器的 DNS、WebRTC 或其他进程全部使用同一出口。最后以实际网站访问结果验收；IP 标签和解锁脚本不能保证 Claude 账号状态。
 
 ## 五、Xvfb / noVNC：让桌面连接更轻
 
@@ -114,13 +114,13 @@ curl --proxy socks5h://127.0.0.1:1080 https://api.ipify.org
 
 下面只说明已安装桌面的连接方式，不包含完整桌面安装。
 
-假设 A 的 VNC 服务已经监听 `127.0.0.1:5901`，且已取得 noVNC。在 **A 的 noVNC 目录**启动本地网页入口：
+假设 A 的 VNC 服务已经监听 `127.0.0.1:5901`，且已取得 noVNC。在 <strong>A 的 noVNC 目录</strong>启动本地网页入口：
 
 ```bash
 ./utils/novnc_proxy --vnc 127.0.0.1:5901 --listen 127.0.0.1:6080
 ```
 
-在 **自己的电脑**建立本地转发：
+在 <strong>自己的电脑</strong>建立本地转发：
 
 ```bash
 ssh -N -L 127.0.0.1:6080:127.0.0.1:6080 -p A_SSH_PORT A_USER@A_IP
@@ -128,7 +128,7 @@ ssh -N -L 127.0.0.1:6080:127.0.0.1:6080 -p A_SSH_PORT A_USER@A_IP
 
 然后打开本地的 `http://127.0.0.1:6080/vnc.html`，进入 VNC 连接。示例中的网页入口仅监听本地地址，通过 SSH 访问；如果已有桌面面板，使用其实际地址和认证方式即可。[noVNC 启动示例](https://github.com/novnc/noVNC#quick-start)、[SSH 本地转发](https://man.openbsd.org/ssh#L)
 
-画面设置可以从 **1280×720** 开始。软件支持时降低画质、帧率上限，关闭不必要的视频和动态背景；这是减少画面传输量的起点，不是统一硬件门槛。带宽不足时先保留文字可读性，再追求清晰度。不同客户端可调项目不同，可参考 [KasmVNC 的画质与帧率设置](https://www.kasmweb.com/kasmvnc/docs/latest/clientside.html)。
+画面设置可以从 <strong>1280×720</strong> 开始。软件支持时降低画质、帧率上限，关闭不必要的视频和动态背景；这是减少画面传输量的起点，不是统一硬件门槛。带宽不足时先保留文字可读性，再追求清晰度。不同客户端可调项目不同，可参考 [KasmVNC 的画质与帧率设置](https://www.kasmweb.com/kasmvnc/docs/latest/clientside.html)。
 
 ## 六、需要端口中转时：Realm 最小示例
 
@@ -219,6 +219,6 @@ sudo sysctl -p /etc/sysctl.d/90-vps-bbr.conf
 
 ## 综合评价
 
-**已有一台好用的家宽机，就先直连；直连确实拖慢使用，再增加优化线路机。** 两机方案里，A 负责连接与计算，B 负责出口。浏览器放 A 时设置出站代理，浏览器放 B 时改善访问 B 的入口。
+<strong>已有一台好用的家宽机，就先直连；直连确实拖慢使用，再增加优化线路机。</strong> 两机方案里，A 负责连接与计算，B 负责出口。浏览器放 A 时设置出站代理，浏览器放 B 时改善访问 B 的入口。
 
-视频里可以简单讲：**“线路看三网和晚高峰，桌面看响应，家宽看实际出口。连接不稳先换路，画面卡先降负载，最后再考虑 BBR。”**
+视频里可以简单讲：<strong>“线路看三网和晚高峰，桌面看响应，家宽看实际出口。连接不稳先换路，画面卡先降负载，最后再考虑 BBR。”</strong>

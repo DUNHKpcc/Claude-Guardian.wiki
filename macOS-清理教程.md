@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/S06-macos-cleanup-sanitized.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S06-macos-cleanup-sanitized.md) 自动生成（提交 `31f8f43`）。**请到仓库修改，不要直接改 wiki**，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/S06-macos-cleanup-sanitized.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S06-macos-cleanup-sanitized.md) 自动生成（提交 `54b98ab`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # macOS Claude 清理教程
 
@@ -7,7 +7,7 @@
 
 适用于卸载 Claude Desktop、清理旧登录状态，同时保留独立安装的 Claude Code CLI。本文按 2026 年 10 月本机实际检查整理。其他版本、安装方式和账户的路径可能不同，操作前应先检查。
 
-**清理本地数据不等于解除封禁，也不能保证新账号不会被关联或再次封禁。不要为此修改 Mac 硬件 UUID、序列号或整个系统钥匙串。**
+<strong>清理本地数据不等于解除封禁，也不能保证新账号不会被关联或再次封禁。不要为此修改 Mac 硬件 UUID、序列号或整个系统钥匙串。</strong>
 
 ## 一 先选择清理范围
 
@@ -18,7 +18,7 @@
 | 卸载额外客户端 | 对应应用、确认归属的支持目录 | 不属于该客户端的共享目录 |
 | 完全重置 CLI | 程序、配置和历史均可能涉及 | 必须另行确认；本文默认不执行 |
 
-**不要按名称包含 Claude 就全部删除。** 桌面端数据、终端程序、历史和自定义配置是不同对象。
+<strong>不要按名称包含 Claude 就全部删除。</strong> 桌面端数据、终端程序、历史和自定义配置是不同对象。
 
 ## 二 区分桌面端和独立 CLI
 
@@ -84,7 +84,7 @@ ps -axo pid=,comm= | grep -i '[c]laude'
 ~/Library/Logs/Claude/
 ```
 
-上面的星号表示名称模式，**不是让你直接执行通配符删除命令**。临时缓存还可能位于 `/private/var/folders/.../C/`，只处理归属已确认的 Claude 项，不能删除整个 `C` 或 `var/folders`。
+上面的星号表示名称模式，<strong>不是让你直接执行通配符删除命令</strong>。临时缓存还可能位于 `/private/var/folders/.../C/`，只处理归属已确认的 Claude 项，不能删除整个 `C` 或 `var/folders`。
 
 ## 五 保留配置时重置登录
 
@@ -108,7 +108,7 @@ printf 'Claude Safe Storage lookup exit=%s\n' "$?"
 
 本次系统上，退出码 0 表示找到；44 表示未找到指定条目。其他错误不能自动当作已清理。
 
-**仅在已决定退出登录，且不再需要对应桌面数据解密凭据时，执行：**
+<strong>仅在已决定退出登录，且不再需要对应桌面数据解密凭据时，执行：</strong>
 
 ```sh
 security delete-generic-password -s "Claude Code-credentials"
@@ -129,7 +129,7 @@ security delete-generic-password -s "Claude Safe Storage"
 
 如已卸载整个桌面端，原路径不存在就跳过，不要为了清理而重新创建它。
 
-`machineID`、`userID` 是本次在应用配置中发现的本地字段，**不是 Mac 硬件 UUID 或序列号**。本次清理删除过这些字段，但不能据此宣称能够防封；普通退出登录不必随机伪造它们。
+`machineID`、`userID` 是本次在应用配置中发现的本地字段，<strong>不是 Mac 硬件 UUID 或序列号</strong>。本次清理删除过这些字段，但不能据此宣称能够防封；普通退出登录不必随机伪造它们。
 
 另外检查 `~/.claude/.credentials.json` 是否存在，以及自己是否设置了 `CLAUDE_CONFIG_DIR`。不要把凭据内容复制到聊天或公开日志中。
 
@@ -150,7 +150,7 @@ Cookies-journal
 
 不再使用 Claude 浏览器集成时，可以删除对应浏览器 `NativeMessagingHosts` 目录下归属已确认的 `com.anthropic.*.json` 文件。此举会影响扩展与本机的通信；它不等于卸载浏览器扩展，也不等于清除网站 Cookie。
 
-**保留 CLI、历史或桌面本地任务时，不要直接整删 `~/.claude`、`Partitions`、会话目录或项目文件。**
+<strong>保留 CLI、历史或桌面本地任务时，不要直接整删 `~/.claude`、`Partitions`、会话目录或项目文件。</strong>
 
 ## 七 浏览器中的 Claude 站点数据
 
