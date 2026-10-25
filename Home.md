@@ -26,6 +26,8 @@
 
 - [macOS 清理教程](macOS-清理教程)
 - [Windows 清理](Windows-清理)
+- [Linux 清理](Linux-清理)
+- [环境痕迹清理 代理 VPN 终端历史](环境痕迹清理-代理-VPN-终端历史)
 
 ## 所有者提供的教程
 
@@ -41,4 +43,4 @@
 
 不要在频道、群或 Issue 里发真实账号、凭据、订阅链接、节点密码或完整代理配置。
 
-页面由仓库 `tools/export_wiki.py` 生成（提交 `d87fe74`）。
+页面由仓库 `tools/export_wiki.py` 生成（提交 `1f3bafc`）。

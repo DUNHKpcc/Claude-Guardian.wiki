@@ -18,6 +18,8 @@
 <strong>清理</strong>
 - [macOS 清理教程](macOS-清理教程)
 - [Windows 清理](Windows-清理)
+- [Linux 清理](Linux-清理)
+- [环境痕迹清理 代理 VPN 终端历史](环境痕迹清理-代理-VPN-终端历史)
 
 <strong>所有者提供的教程</strong>
 - [VPS Claude 教程 文字版](VPS-Claude-教程-文字版)

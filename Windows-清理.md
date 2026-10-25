@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `d87fe74`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `1f3bafc`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Windows：Claude 本机数据清理（Agent 提示词，无内置宿主）
 
@@ -29,11 +29,15 @@
 
 ## 2. 分档（沿用 macOS 宿主的划分）
 
-<strong>可再生，低风险</strong>（官方说删除“没有用户可见损失”或会自动重新获取）：`%USERPROFILE%\.claude\` 下的 `cache`、`stats-cache.json`（只丢 `/usage` 历史合计）、`telemetry`、`usage-data`、`usage.jsonl`、`usage.with-fix.jsonl`、`remote-settings.json`、`policy-limits.json` 和它的 `.stamp.json`、`shell-snapshots`，以及旧版本遗留目录 `statsig`、`logs`、`image-cache`；桌面端的 `%APPDATA%\Claude\logs`。
+<strong>可再生，低风险</strong>（官方说删除“没有用户可见损失”或会自动重新获取）：`%USERPROFILE%\.claude\` 下的 `cache`、`stats-cache.json`（只丢 `/usage` 历史合计）、`telemetry`、`usage-data`、`usage.jsonl`、`usage.with-fix.jsonl`、`remote-settings.json`、`policy-limits.json` 和它的 `.stamp.json`、`shell-snapshots`，以及旧版本遗留目录 `statsig`、`logs`、`image-cache`，调试日志 `debug`；桌面端的 `%APPDATA%\Claude\logs`。
 
 <strong>桌面端持久数据，含登录状态：</strong>`%APPDATA%\Claude` 下除 `claude_desktop_config.json` 以外的内容。<strong>`claude_desktop_config.json` 是你的 MCP 服务器配置，默认保留，</strong>要动它必须单独说明并确认。
 
-<strong>始终保护，不进入任何清理范围：</strong>`%USERPROFILE%\.claude` 整个目录，以及里面的 `projects`（对话记录和自动记忆）、`history.jsonl`、`file-history`、`settings.json`、`settings.local.json`、`CLAUDE.md`、`skills`、`plugins`、`commands`、`agents`、`agent-memory`、`hooks`、`rules`、`output-styles`、`workflows`、`mcp-servers`、`keybindings.json`、`themes`、`plans`、`tasks`、`todos`、`uploads`、`debug`、`session-env`、`sessions`、`backups`、`jobs`、`daemon`、`.credentials.json`。官方也明确说：不要单独删 `settings.json`、`plugins`，不要删 `~/.claude.json`，除非你要彻底清掉账号、偏好和插件。
+<strong>对话记录（先问用户，建议移走）：</strong>`%USERPROFILE%\.claude\projects`（每个项目的会话记录和自动记忆）和 `%USERPROFILE%\.claude\history.jsonl`（输入过的提示词）。会话记录里保存着 Claude Code 跑过的命令和输出，以前让 Claude 查过公网 IP、看过代理配置，真实 IP 和节点信息就在这里。清理时 Agent 要单独问一句“要不要把对话记录也移走？保险起见建议移走”，用户同意才放进范围。后果：旧会话在 Claude Code 里看不到、无法续接，自动记忆也一起移走；隔离可还原。
+
+<strong>始终保护，不进入任何清理范围：</strong>`%USERPROFILE%\.claude` 整个目录，以及里面的 `file-history`、`settings.json`、`settings.local.json`、`CLAUDE.md`、`skills`、`plugins`、`commands`、`agents`、`agent-memory`、`hooks`、`rules`、`output-styles`、`workflows`、`mcp-servers`、`keybindings.json`、`themes`、`plans`、`tasks`、`todos`、`uploads`、`session-env`、`sessions`、`backups`、`jobs`、`daemon`、`.credentials.json`。官方也明确说：不要单独删 `settings.json`、`plugins`，不要删 `~/.claude.json`，除非你要彻底清掉账号、偏好和插件。
+
+代理客户端、VPN 和终端历史里的旧 IP 痕迹见[环境痕迹清理](环境痕迹清理-代理-VPN-终端历史)。
 
 <strong>不在范围：</strong>卸载程序（用 `winget uninstall` 或系统设置，单独确认）、凭据（见第 6 步）、浏览器站点数据、永久删除。
 
@@ -86,7 +90,7 @@ New-Item -ItemType Directory -Path $q -Force | Out-Null
 Move-Item -LiteralPath $src -Destination (Join-Path $q 'root-0000')
 ```
 
-移完核对：受保护路径仍在、`history.jsonl` 和 `projects` 没动、隔离目录里的内容与备份一致。
+移完核对：受保护路径仍在；用户没选对话记录时 `history.jsonl` 和 `projects` 没动；隔离目录里的内容与备份一致。
 
 <strong>还原（单独再确认一次）：</strong>
 
