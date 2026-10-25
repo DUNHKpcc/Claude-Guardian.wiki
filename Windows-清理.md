@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `1f3bafc`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `e4d9430`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Windows：Claude 本机数据清理（Agent 提示词，无内置宿主）
 
