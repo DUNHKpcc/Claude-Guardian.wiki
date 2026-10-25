@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `e4d9430`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `6a2e6c5`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
@@ -43,17 +43,27 @@ rules:
 | 出变更卡：原值→新值、影响（局域网、VPN、DNS）、备份、恢复 | A | |
 | 改 Clash Verge 合并文件和客户端 TUN／DNS 设置 | B | 计划批准一次；先备份，改后读回；失败自动恢复原值 |
 | 退出和重启 Clash Verge | B | 写文件前先退出，改完再启动 |
-| 关闭网卡 IPv6 | <strong>C</strong> | 先确认节点外层不依赖 IPv6；当场确认；见下 |
+| 关闭本机网卡 IPv6 | B | Windows 默认做，Mac 可选；节点用 IPv4 地址；见下 |
 | 默认出站阻止／killswitch | <strong>C</strong> | 见[本机防火墙提示词](本机路线-Clash-与防火墙) |
 | 故障演练（停代理核心） | B（本机且用户在场）／<strong>C</strong>（远程或唯一入口） | |
 
 <strong>Mac：</strong> 写合并文件时，Agent 先 `cp` 备份到用户目录下的私有备份文件夹，写后读回对比哈希；规则扩展（rules-prepend）有内置写入适配器，见 [Mac 修复链](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#mac-修复链clash-verge-rev-258-的-rules-扩展)，合并文件和客户端设置没有，按上面方式处理。
 
-<strong>Windows：</strong> 没有内置写入引擎，由 Agent 按提示词操作：配置在 `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev\` 下，改前 `Copy-Item` 到私有备份目录，改后 `Get-FileHash` 读回，出问题用备份恢复；TUN 要管理员权限，系统弹窗由用户确认。Windows 防火墙见[本机防火墙提示词](本机路线-Clash-与防火墙)，网卡 IPv6 见 [Windows 网卡 IPv6 提示词](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)。
+<strong>Windows：</strong> 没有内置写入引擎，由 Agent 按提示词操作：配置在 `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev\` 下，改前 `Copy-Item` 到私有备份目录，改后 `Get-FileHash` 读回，出问题用备份恢复；TUN 要管理员权限，系统弹窗由用户确认。Windows 防火墙见[本机防火墙提示词](本机路线-Clash-与防火墙)，网卡 IPv6 默认关闭，见 [Windows 网卡 IPv6](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)。
 
-<strong>关闭网卡 IPv6（C 档）：</strong> Mac 先 `networksetup -listallnetworkservices` 列出服务名，再 `networksetup -setv6off "<服务名>"`，恢复用 `networksetup -setv6automatic "<服务名>"`。核心 `ipv6: false` 已经挡住代理里的 IPv6，关网卡是更强的一层，不是必须；不关会在判定里留一条建议 `OS_IPV6_NOT_DISABLED`。
+<strong>关闭网卡 IPv6（B 档）：</strong> Windows 默认关闭，步骤见 [Windows 网卡 IPv6](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)。Mac 可选：先 `networksetup -listallnetworkservices` 列出服务名，再 `networksetup -setv6off "<服务名>"`，恢复用 `networksetup -setv6automatic "<服务名>"`；核心 `ipv6: false` 已经挡住代理里的 IPv6，不关会在判定里留一条建议 `OS_IPV6_NOT_DISABLED`。
 
 ## 4. 取证（Agent 实际执行，不替用户编造）
+
+<strong>先跑一条命令（B 档，用户批准检测计划后执行）：</strong>
+
+```bash
+python3 scripts/network_check.py run --target-ref <别名> --proxy http://127.0.0.1:<mixed 端口> --evidence-output <私有目录>/evidence.json
+```
+
+它一次测完：默认路由是否走 TUN、IPv4 出口（只显示国家和 ASN）、经本地代理端口的出口是否和直连一致、IPv6 有没有出口、DNS 泄露（会主动连接测试域名，fake-ip 下也测得到；有解析服务器在本国就判泄露，`--home-country` 默认 `cn`）、UDP（STUN 映射地址和 TCP 出口是否一致）。加 `--failure-drill` 会在终端里提示用户停一次代理核心、再打开，测故障时有没有直连。联系的站点只有 `network_check.py endpoints` 列出的几个，不碰 Claude 和 Anthropic。`evidence.json` 含出口 IP，权限 0600，交给第 5 节的判定器；TUN 严格路由、核心 IPv6、规则兜底这些配置项它看不到，由 Agent 按第 2 节读配置后补进去，WebRTC 用下表的本地探测页。
+
+下表是手动取证的办法，脚本测不了的项或要复核时用：
 
 | 要证明的 | Mac | Windows |
 | --- | --- | --- |
@@ -61,7 +71,7 @@ rules:
 | IPv4 出口（浏览器、终端、其他应用、后台各取一次） | 终端 `curl -4 -sS --max-time 10 https://ifconfig.me`；浏览器打开检测页 | `curl.exe -4 -sS --max-time 10 https://ifconfig.me`；浏览器同上 |
 | IPv6 不可达 | `curl -6 -sS --max-time 10 https://ifconfig.me`，应失败 | `curl.exe -6 -sS --max-time 10 https://ifconfig.me`，应失败 |
 | WebRTC | 包内[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html) | 同左 |
-| DNS 泄漏 | 检测页（dnsleaktest.com）；看有没有本地运营商解析 | 同左 |
+| DNS 泄漏 | `network_check.py`；或检测页（dnsleaktest.com）看有没有本地运营商解析 | 同左 |
 | 系统 IPv6 状态 | `networksetup -getinfo "<服务名>"` | `Get-NetIPInterface -AddressFamily IPv6` |
 | 故障演练 | 退出 Clash Verge 或停核心，`curl` 和浏览器应全部失败；再启动应恢复 | 同左 |
 

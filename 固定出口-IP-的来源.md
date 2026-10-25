@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `e4d9430`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `6a2e6c5`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：固定出口 IP 的三种来源（所有者指定，2026-10-21）
 
@@ -42,7 +42,7 @@ Agent 说明方向和需要注意的点；用户买好 VPS 并给出访问方式
 
 ## 自建梯怎么选 VPS
 
-所有者提供了三类 VPS 推荐报告，见 [VPS 推荐报告索引](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/vps-recommendations/INDEX.md)：
+所有者提供了三类 VPS 推荐报告，见 [VPS 推荐报告索引](VPS-推荐报告)：
 
 - <strong>业务</strong>：AWS、Azure、DMIT 等通用机房 VPS。
 - <strong>性价比</strong>：VMISS、VMRACK、千宿网络、搬瓦工。
@@ -57,7 +57,7 @@ Agent 说明方向和需要注意的点；用户买好 VPS 并给出访问方式
 ## 选好之后
 
 1. 出口入口按[网络与解决方法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/network-and-remedies.md)的口径：Claude Code 不直接使用 SOCKS 入口，本地要有 HTTP 或 mixed 入口；配置已导入不等于已生效。
-2. 用 [IP 质量与网络测试清单](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S07-vps-script-catalog.md)自行检查出口 IP，由用户在自己的 VPS 上运行，结果只描述当时的观测，不能推出免封概率。
+2. 用 [IP 质量与网络测试清单](S07-IP-质量与网络测试清单)自行检查出口 IP，由用户在自己的 VPS 上运行，结果只描述当时的观测，不能推出免封概率。
 3. 同一台电脑的出口保持稳定：不要频繁切换节点和地区，节点失效时报告不可用，不静默换出口。
 4. 支付、注册、使用节奏见[账号注册与使用节奏](账号注册与养号节奏)和[支付说明](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/accounts-and-payments.md)。
 

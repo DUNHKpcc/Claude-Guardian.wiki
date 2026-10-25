@@ -21,6 +21,13 @@
 - [Linux 清理](Linux-清理)
 - [环境痕迹清理 代理 VPN 终端历史](环境痕迹清理-代理-VPN-终端历史)
 
-<strong>所有者提供的教程</strong>
+<strong>所有者提供的资料</strong>
+- [S01 服务器术语](S01-服务器术语)
+- [S02 AI 所有支付方式汇总](S02-AI-所有支付方式汇总)
+- [S03 Claude 使用经验](S03-Claude-使用经验)
+- [S04 Claude 防封号指南](S04-Claude-防封号指南)
+- [S05 Claude 本地防护实战](S05-Claude-本地防护实战)
+- [S07 IP 质量与网络测试清单](S07-IP-质量与网络测试清单)
 - [VPS Claude 教程 文字版](VPS-Claude-教程-文字版)
+- [VPS 推荐报告](VPS-推荐报告)
 - [VPS 线路优化与家宽中转教程](VPS-线路优化与家宽中转教程)

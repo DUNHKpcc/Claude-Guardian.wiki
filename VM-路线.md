@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vm-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vm-guidance.md) 自动生成（提交 `e4d9430`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vm-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vm-guidance.md) 自动生成（提交 `6a2e6c5`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VM 路线：客机系统、网卡、出口与防火墙
 
@@ -21,7 +21,7 @@
 
 ## 3. 出口 IP
 
-直接复用[固定出口 IP 的来源](固定出口-IP-的来源)：纯净机场、自建梯（可搭配家宽出口）、家宽拼车三种来源，推荐 Max 优先自建，Pro 推荐机场；选 VPS 看 [VPS 推荐报告索引](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/vps-recommendations/INDEX.md)。客机里的客户端：Linux 客机（Omarchy）用 FlClash，macOS 客机用 Clash Verge 或 FlClash。出口由客机统一走同一个 IP，不要让客机进程再绕开它。
+直接复用[固定出口 IP 的来源](固定出口-IP-的来源)：纯净机场、自建梯（可搭配家宽出口）、家宽拼车三种来源，推荐 Max 优先自建，Pro 推荐机场；选 VPS 看 [VPS 推荐报告索引](VPS-推荐报告)。客机里的客户端：Linux 客机（Omarchy）用 FlClash，macOS 客机用 Clash Verge 或 FlClash。出口由客机统一走同一个 IP，不要让客机进程再绕开它。
 
 ## 3a. Linux 客机的搭建顺序（Omarchy）
 
@@ -30,7 +30,7 @@
 1. <strong>创建 VM：</strong>网卡选 LAN 独立网卡（第 2 节），记下客机网卡名（`ip link`）和局域网网段。
 2. <strong>开启客机 SSH：</strong>[enable-guest-ssh.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/vm-killswitch/enable-guest-ssh.sh)，开启 sshd；ufw 已启用时只放行你设置的 `SSH_SRC`（管理机在局域网里的地址或网段）到 22 端口。原脚本按 shared NAT 写，已改为 LAN 独立网卡的做法。
 3. <strong>安装 FlClash 和 TUN 助手：</strong>[install-flclash-tun.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/vm-killswitch/install-flclash-tun.sh)，用 pacman 装依赖，下载固定版本的 FlClash 并核对 SHA256（失败即中止），以 root 装到 `/opt/FlClash`，安装并启用 TUN 特权助手。版本和架构可用 `FLCLASH_VERSION`、`ARCH` 覆盖，默认 0.9.1 和 arm64，升级前到 Release 页面核对。装 0.9.2 等非 0.9.1 版本时，脚本会自动加 helper 的 systemd drop-in（`FLCLASH_HELPER_OWNER_UID/GID`、`RuntimeDirectory=flclash`），缺这两项 helper 起不来；托盘库 `libayatana-indicator` 缺失会导致 GUI 起不来，脚本已用 pacman 装好。
-4. <strong>导入节点并开启 TUN：</strong>打开 FlClash，导入用户自己的节点配置（来源见第 3 节），开启 TUN，确认出口 IP 是预期的那个（用 [S07 清单](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S07-vps-script-catalog.md)里的检测）。<strong>同时确认 GLOBAL 组和实际使用的策略组都选中了目标节点，并用 `curl` 实测出口 IP</strong>：GLOBAL 是 mihomo 内置组，永远包含 DIRECT 和 REJECT，没选中时全局模式和规则模式的出口可能不一样，甚至直连。
+4. <strong>导入节点并开启 TUN：</strong>打开 FlClash，导入用户自己的节点配置（来源见第 3 节），开启 TUN，确认出口 IP 是预期的那个（用 [S07 清单](S07-IP-质量与网络测试清单)里的检测）。<strong>同时确认 GLOBAL 组和实际使用的策略组都选中了目标节点，并用 `curl` 实测出口 IP</strong>：GLOBAL 是 mihomo 内置组，永远包含 DIRECT 和 REJECT，没选中时全局模式和规则模式的出口可能不一样，甚至直连。
 5. <strong>再装防火墙：</strong>TUN 通了以后再装第 4 节的 killswitch，顺序反了会把自己锁在外网之外。
 
 ### macOS 客机（Mac 宿主首选）
