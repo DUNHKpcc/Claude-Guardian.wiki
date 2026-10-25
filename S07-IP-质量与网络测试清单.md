@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/S07-vps-script-catalog.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S07-vps-script-catalog.md) 自动生成（提交 `6a2e6c5`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/S07-vps-script-catalog.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S07-vps-script-catalog.md) 自动生成（提交 `b781836`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 ---
 title: VPS IP 质量与网络测试清单（精简版）
