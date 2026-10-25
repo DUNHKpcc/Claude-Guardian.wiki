@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `af55924`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `2db34bb`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VPS 路线：开发机（环境一致）
 
@@ -82,7 +82,12 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 - <strong>套家宽、VPS 上也跑 FlClash TUN：</strong>直接用 [VM 的 install-flclash-killswitch.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/vm-killswitch/install-flclash-killswitch.sh)，把 `LAN_NET` 设成你的管理来源网段，`NIC` 设成 VPS 的网卡，出站只走 TUN 或节点真实 IP 和端口，fail-closed。
 - 授权档位（见[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)）：`render` 预演是 A 档；<strong>启用防火墙是 C 档</strong>（入站丢弃，可能锁死 SSH），用户当场确认，并在 180 秒保险丝内在另一个会话 `confirm`。
 - 用法与前置：`ADMIN_NET` 必填（固定公网 IP 加 /32，或 Tailscale 网段 100.64.0.0/10）；先 `render` 看规则；<strong>运行前在云控制台确认有独立救援入口，先打快照，在另一个 SSH 会话里确认</strong>，不要只靠一个会话。云厂商安全组和系统防火墙是两层，分别核对。
+- <strong>套家宽、VPS 上跑 TUN 时，白名单要覆盖管理通道自身的出站</strong>（SSH 入站走 `ADMIN_NET`，反向隧道等出站通道走 `TUNNEL_UNIT` 自动放行），详见 [vm-guidance.md 第 4 节](VM-路线#4-客机防火墙fail-closed)。
 - 脚本的规则语法经 `nft -c` 在隔离环境检查过，应用和保险丝流程没有在真实服务器上实测，首次使用按上面的顺序小心进行。
+
+## 作为隧道中转的 VPS（进阶路线）
+
+VPS 同时当出口节点和反向隧道落点时，VPS 侧的 sshd 要这样设：`ClientAliveInterval 15`、`ClientAliveCountMax 2`，僵尸连接 30 秒内回收，否则旧连接占着回环端口，新隧道绑不上。`authorized_keys` 里给隧道密钥加限制时，选项值一律写<strong>无引号</strong>：`restrict,permitlisten=127.0.0.1:2222`。带字面反斜杠和引号的写法会让 OpenSSH 8.9 静默拒绝 `tcpip-forward`，服务端日志是干净的，客户端只报 `remote port forwarding failed`。完整排查顺序和整条路线见 [advanced-route.md](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/advanced-route.md)。
 
 ## 日常
 
