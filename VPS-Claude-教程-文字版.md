@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/S08-extracted-text.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S08-extracted-text.md) 自动生成（提交 `b781836`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/S08-extracted-text.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S08-extracted-text.md) 自动生成（提交 `5deb51e`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # S08 PDF 可搜索文字层（不完整辅助版）
 
