@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/S04-claude-guide.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S04-claude-guide.md) 自动生成（提交 `b6de79f`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/S04-claude-guide.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S04-claude-guide.md) 自动生成（提交 `2b3b02d`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Claude 防封号指南（2026 最新）
 
