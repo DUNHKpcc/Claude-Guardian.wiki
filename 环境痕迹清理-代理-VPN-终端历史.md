@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/trace-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/trace-cleanup.md) 自动生成（提交 `5deb51e`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/trace-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/trace-cleanup.md) 自动生成（提交 `b6de79f`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 环境痕迹清理：代理、VPN、终端历史里的旧 IP（Agent 提示词）
 
@@ -45,7 +45,7 @@ Shell 历史只记<strong>命令</strong>，不记输出。要删的是查过公
 匹配规则（查 IP 和测泄漏的常见站点与命令）：
 
 ```text
-ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ipleak|browserleaks|dnsleaktest
+ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ip\.net\.coffee|ipleak|browserleaks|dnsleaktest
 ```
 
 用户还记得用过别的查 IP 站点，加进去。
@@ -56,7 +56,7 @@ ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs
 # 1) 先关掉其他所有终端窗口；在这个窗口里不让历史写回
 unset HISTFILE
 H=~/.zsh_history          # bash 用 ~/.bash_history；以实际 $HISTFILE 为准
-P='ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ipleak|browserleaks|dnsleaktest'
+P='ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ip\.net\.coffee|ipleak|browserleaks|dnsleaktest'
 # 2) 只读：数一下、列出来给用户看
 grep -a -i -c -E "$P" "$H"
 grep -a -i -n -E "$P" "$H"
@@ -77,7 +77,7 @@ grep -a -i -c -E "$P" "$H"; wc -l "$B/$(basename "$H")" "$H"
 ```powershell
 # 1) 先关掉其他 PowerShell 和终端窗口
 $H = (Get-PSReadLineOption).HistorySavePath
-$P = 'ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ipleak|browserleaks|dnsleaktest'
+$P = 'ipinfo\.io|ip\.sb|ifconfig\.(me|co)|icanhazip|ipify|ip-api\.com|ipapi\.co|ip\.gs|cip\.cc|myip|ipecho|checkip|whatismyip|ping0\.cc|ip\.check\.place|ip\.net\.coffee|ipleak|browserleaks|dnsleaktest'
 # 2) 只读：列出来给用户看
 Select-String -LiteralPath $H -Pattern $P | Select-Object LineNumber, Line
 # 3) 备份整份

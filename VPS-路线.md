@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `5deb51e`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `b6de79f`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VPS 路线：开发机（环境一致）
 
@@ -45,7 +45,7 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 1. <strong>VPS 自己的 IP 就是出口。</strong>最简单，浏览器、Claude Code 都从 VPS 出去。
 2. <strong>套一层家宽出口。</strong>两台机器分工：A 是优化线路 VPS（连接稳定、跑浏览器和开发），B 是家宽出口 VPS（网站看到的 IP）。<strong>浏览器运行在哪台机器，就在哪台机器上给浏览器配出站代理</strong>（例如在 A 上用 SSH 动态转发建 SOCKS5 入口指向 B，再在 A 的浏览器里设置）；只转发桌面入口不等于改了浏览器的出口。详细做法见 [VPS 线路优化与家宽中转教程（R02）](VPS-线路优化与家宽中转教程)，家宽 VPS 选型见推荐报告里的“高端家宽”类。
 
-不管哪种，登录后都要在远程桌面浏览器里确认出口 IP 是预期的那个（WebRTC 不泄漏真实 IP 可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），再继续注册和订阅。
+不管哪种，登录后都要在远程桌面浏览器里确认出口 IP 是预期的那个（WebRTC 不泄漏真实 IP 可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），再由用户在远程桌面浏览器里打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除时区和语言外必须全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)），然后再继续注册和订阅。
 
 ## 线路优化
 

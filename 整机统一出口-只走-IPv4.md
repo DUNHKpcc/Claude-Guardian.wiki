@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `5deb51e`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `b6de79f`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
@@ -119,6 +119,18 @@ python scripts/egress_verifier.py check --input <证据文件.json>
 - `incomplete`：有层没做或不确定，不能说整机已统一。
 
 `persistence` 只有在 `established` 且重启、睡眠唤醒、换网都复验过时才是 `checked`，否则是 `not_established`，要如实告诉用户。`firewall` 和 `os_ipv6` 是建议项，不影响 `status`，会出现在 `advisories`。报告不回显任何 IP。
+
+<a id="browser-acceptance"></a>
+## 5a. 浏览器环境验收：[ip.net.coffee/claude](https://ip.net.coffee/claude/)
+
+所有者 2026-10-26 指定：<strong>环境修复后，用户在实际要用 Claude 的那个浏览器里打开 https://ip.net.coffee/claude/ 做验收，除了“时区”和“语言”两项，其他必须全绿。</strong>
+
+1. 先做完第 5 节判定（`established`），再打开这个页面；浏览器用平时用的那个配置文件，不换浏览器、不开无痕。
+2. 逐项看：出口 IP（中国出口 IPv4、Cloudflare 出口 IP、Claude AI 出口 IP 三个要一致，等于预期出口）、Claude AI 信任评分、Claude 支持地区、IP 属性、VPN／代理／Tor／机器人／滥用记录、claude.ai 与 anthropic.com 可用性、DNS 泄露检测、WebRTC UDP 泄露检测、设备信息。<strong>时区、语言以外有任何一项不是绿色，验收不通过</strong>，回到对应层修（出口不一致看第 2 节规则与 TUN，DNS 泄露看 DNS，WebRTC 看本地探测页和浏览器策略，IP 属性或信任评分不绿就换出口 IP，见[固定出口 IP 的来源](固定出口-IP-的来源)），修完重新跑第 5 节再打开这个页面。
+3. 页面出现“当前为 IPv6 环境”的提示也算不通过，按第 2 节关 IPv6。
+4. 时区和语言不要求绿色，不为了让它变绿去改系统时区、语言。
+5. 这个页面会从浏览器测 claude.ai、anthropic.com 的可用性，属于接触 Claude：由用户本人打开，Agent 不代开、不用浏览器自动化去打开；把每项的颜色告诉 Agent（截图前遮住 IP），Agent 据此判断通过与否。
+6. 用完按 [痕迹清理](环境痕迹清理-代理-VPN-终端历史) 清浏览历史和 Shell 历史里的查 IP 记录。
 
 ## 6. 回滚
 

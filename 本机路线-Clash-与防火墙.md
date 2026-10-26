@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `5deb51e`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `b6de79f`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
@@ -17,7 +17,6 @@
 4. <strong>顺序固定：</strong>先让 Clash 的 TUN 跑通并确认出口，再加防火墙。顺序反了会把自己锁在外网之外。
 5. <strong>必须做故障演练：</strong>防火墙装好后，停掉代理核心，确认外网全部失败（没有直连），再启动代理确认恢复。没演练就不能说 kill switch 成功，只能说"规则已配置，未验证"。
 6. <strong>保留回滚路径：</strong>动手前导出现有规则，备好撤销命令；有第二个会话或另一台设备可以操作，不要只有一个入口。
-7. <strong>不承诺：</strong>不承诺免封，不把防火墙当解封办法，不把一次 curl 成功当整机不泄漏。
 
 ## Mac
 
@@ -29,7 +28,7 @@
 2. <strong>导入节点配置：</strong>由用户在客户端里导入自己的订阅或节点，Agent 不索取订阅链接、密码或 UUID。
 3. <strong>TUN 模式：</strong>在客户端设置里开启 TUN。macOS 上通常需要先安装“服务模式”来获得创建虚拟网卡的权限，会弹系统授权，由用户自己确认。说明影响：TUN 会接管整机流量，局域网、VPN、DNS 可能受影响。
 4. <strong>DNS：</strong>TUN 下的 DNS 解析和 Fake-IP 的边界按 [macOS DNS 经验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/macos-dns-case-lessons.md) 逐层核对：系统实际解析器、核心配置、浏览器自带 DoH 分开看；Fake-IP 本身不泄漏，但 `fake-ip-filter` 里的域名会真实解析，要核对由谁应答。
-5. <strong>验证出口：</strong>浏览器和终端分别确认出口 IP 是预期的那个；WebRTC 用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)检查；DNS 用检测页确认没有明显的本地运营商解析。
+5. <strong>验证出口：</strong>浏览器和终端分别确认出口 IP 是预期的那个；WebRTC 用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)检查；DNS 用检测页确认没有明显的本地运营商解析。最后由用户在浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除时区和语言外必须全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
 6. <strong>只读盘点：</strong>需要看现有 Clash 配置和控制器时，用只读盘点（`inventory_cli.py`），不读订阅正文、控制器密钥或个人配置哈希。
 
 ### Mac 的防火墙：LuLu（第三方）
