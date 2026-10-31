@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `e68cd13`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
@@ -18,6 +18,22 @@
 5. <strong>必须做故障演练：</strong>防火墙装好后，停掉代理核心，确认外网全部失败（没有直连），再启动代理确认恢复。没演练就不能说 kill switch 成功，只能说"规则已配置，未验证"。
 6. <strong>保留回滚路径：</strong>动手前导出现有规则，备好撤销命令；有第二个会话或另一台设备可以操作，不要只有一个入口。
 
+<a id="delivery-scope"></a>
+## 替别人交付：先说范围，按验收单交
+
+替客户、同事、家人做本机路线（Mac 和 Windows 都适用）时按下面做。起因（2026-10-30 反馈）：有人给客户做 Windows 时另写防火墙执行器和恢复程序，执行器反复出错，一天一夜没交付。
+
+1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 LuLu 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；没有 Windows 写入引擎、常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
+2. <strong>断线保护不用另写程序：</strong>默认出站阻止和 `guardian-*` 规则是系统防火墙的持久配置，核心崩溃、TUN 掉线、重启后都照样生效。TUN 恢复交给客户端的服务模式和开机自启；恢复之前只断网、不直连。客户端没有受支持的自启入口就告诉客户，不自建服务（[修复后的复验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)）。
+3. <strong>验收单，每项报通过／未通过／未做：</strong>
+   1. <strong>一次取证：</strong>TUN 开着、Claude Desktop 运行时跑一次 `network_check.py run --failure-drill`，交给 `egress_verifier.py` 判定（[整机统一出口](整机统一出口-只走-IPv4)）。出口、DNS、IPv6、UDP（STUN 映射和 TCP 出口一致，见 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)）、停核心演练都在这一次里，不分开重测。
+   2. <strong>防火墙读回：</strong>三个配置文件默认出站都是 Block，`guardian-*` 规则齐全。上不了网时才用分层诊断。
+   3. <strong>重启演练：</strong>重启后、客户端起来之前外网不通；自启、TUN 恢复后正常；默认出站仍是 Block。客户本人在场的本机按 B 档，远程按 C 档（重启后可能连不回来）。
+   4. <strong>浏览器验收：</strong>客户本人在实际用的浏览器打开 https://ip.net.coffee/claude/，除语言外全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
+   5. <strong>前四项都过，客户本人登录 Claude。</strong>
+4. <strong>超出 Skill 的自动化先报工作量：</strong>一键脚本、自写执行器、常驻守护这类，先说要额外开发什么、大概多久，客户同意再做；能按第 1 到 7 步手动做完的先手动交付。
+5. <strong>每过一项就告诉客户：</strong>某一步重试一次仍失败，先回到安全状态（保险丝还在，或默认出站已恢复为允许），再说清卡在哪一项、下一步谁做。没全过就报哪几项过了、哪几项没过。
+
 ## Mac
 
 ### Mac 上的 Clash（Clash Verge）怎么配
@@ -28,7 +44,7 @@
 2. <strong>导入节点配置：</strong>由用户在客户端里导入自己的订阅或节点，Agent 不索取订阅链接、密码或 UUID。
 3. <strong>TUN 模式：</strong>在客户端设置里开启 TUN。macOS 上通常需要先安装“服务模式”来获得创建虚拟网卡的权限，会弹系统授权，由用户自己确认。说明影响：TUN 会接管整机流量，局域网、VPN、DNS 可能受影响。
 4. <strong>DNS：</strong>TUN 下的 DNS 解析和 Fake-IP 的边界按 [macOS DNS 经验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/macos-dns-case-lessons.md) 逐层核对：系统实际解析器、核心配置、浏览器自带 DoH 分开看；Fake-IP 本身不泄漏，但 `fake-ip-filter` 里的域名会真实解析，要核对由谁应答。
-5. <strong>验证出口：</strong>浏览器和终端分别确认出口 IP 是预期的那个；WebRTC 用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)检查；DNS 用检测页确认没有明显的本地运营商解析。最后由用户在浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除时区和语言外必须全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
+5. <strong>验证出口：</strong>浏览器和终端分别确认出口 IP 是预期的那个；WebRTC 用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)检查，有泄露按 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)装插件或写策略；DNS 用检测页确认没有明显的本地运营商解析。最后由用户在浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除语言外必须全绿（时区要和出口一致）（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
 6. <strong>只读盘点：</strong>需要看现有 Clash 配置和控制器时，用只读盘点（`inventory_cli.py`），不读订阅正文、控制器密钥或个人配置哈希。
 
 ### Mac 的防火墙：LuLu（第三方）
@@ -77,7 +93,7 @@ Mac 上不建议自己写 PF 规则：Apple 的技术说明不建议把 PF 当�
    - <strong>回环用接口，不用 `::1`：</strong>部分 Windows 版本（Issue #13 的 10.0.26200）拒绝 `-RemoteAddress ::1` 或 `::1/128`，报“已指定未指定的多播、广播或环回 IPv6 地址”。改用回环软件接口：先 `Get-NetIPInterface | Where-Object InterfaceAlias -like "Loopback*"` 核实本机唯一的回环接口别名（通常是 `Loopback Pseudo-Interface 1`），再 `New-NetFirewallRule -DisplayName "guardian-allow-loopback" -Direction Outbound -InterfaceAlias "<回环接口别名>" -Action Allow`。读回时 `(Get-NetFirewallRule -DisplayName "guardian-allow-loopback" | Get-NetFirewallInterfaceFilter).InterfaceAlias` 只有一个值时是字符串，不是数组，不要取 `[0]`（会只拿到第一个字符）。
    - <strong>核心程序路径以正在运行的为准：</strong>`Get-Process | Where-Object Name -like "*mihomo*" | Select-Object Name,Path`。Clash Verge 的服务模式下跑的是服务目录里的核心，不是安装目录里的那个；路径不对，第 4 步之后核心连不上节点，所有经 TUN 的连接都会超时。节点用域名的，按当前解析结果填全部 IP，并给核心解析节点域名所需的 DNS 单独放行。
 4. <strong>最后切换默认出站为阻止（保险丝已就位）：</strong>`Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Block`。切换后立刻验证出口仍通、浏览器可用；不通就按下面“[切换后不通：分层诊断](#windows-fw-layered-diagnosis)”在保险丝时间内查，查不清就回滚，不扩大白名单碰运气。
-5. <strong>故障演练：</strong>第 4 步的正常代理通信确认通了才做。停掉代理核心，确认外网全部失败（没有直连）；再启动，确认恢复。通过后删除保险丝任务。未演练就不删。
+5. <strong>故障演练：用 `network_check.py run --failure-drill` 那一次取证代替，不另外手动演一遍。</strong>第 4 步的正常代理通信确认通了才做。工具会提示停一次代理核心、再打开；结果里“故障演练”一项是“停掉代理后连不出去，没有直连”就算通过，同一次取证交给 `egress_verifier.py` 判定（即[替别人交付](#delivery-scope)验收单的“一次取证”）。通过后删除保险丝任务，未通过或没跑就不删。
 6. <strong>回滚：</strong>`Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Allow`，再 `Get-NetFirewallRule -DisplayName "guardian-*" | Remove-NetFirewallRule`；必要时 `netsh advfirewall import "<备份路径>\fw-backup.wfw"` 还原整体。
 7. <strong>更新后复查：</strong>换节点、改端口、更新客户端后，节点 IP 和核心路径可能变，规则要同步更新，否则会断网。
 

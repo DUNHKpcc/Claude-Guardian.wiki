@@ -1,11 +1,11 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `e68cd13`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VPS 路线：开发机（环境一致）
 
 适用：用户已经选择 <strong>VPS 路线</strong>（见 [R-VPS](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md)）。VPS 路线是<strong>开发机</strong>：Claude Code 跑在 VPS 上，本机只用 VS Code Remote-SSH 连过去。VPS 当代理中转（自建梯）不属于本路线，那是<strong>本机路线选 IP 出口</strong>时的选项，见[固定出口 IP 的来源](固定出口-IP-的来源)，不要混为一谈。
 
-用户买好服务器并给出 SSH 登录方式后，<strong>Agent 可以部署</strong>（由宿主 Agent 通过 shell／SSH 执行本文的命令和脚本；Skill 没有内置自动部署程序，脚本还没在真实服务器上实测）：装系统包、建用户、配 SSH 密钥登录、装 Xvfb + noVNC + Chrome、tmux、swap、`vps-guard`、BBR 和线路优化等，按[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)执行（B 档整个计划批准一次，锁死风险项当场确认）。买服务器、付款、注册、登录 Claude 和 OAuth 由用户本人完成。详细命令见 [S08：VPS Claude 教程（11 页）](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S08-vps-claude-tutorial.pdf)，回答 VPS 路线问题时必附。
+用户买好服务器并给出 SSH 登录方式后，<strong>Agent 可以部署</strong>（由宿主 Agent 通过 shell／SSH 执行本文的命令和脚本；Skill 没有内置自动部署程序，脚本还没在真实服务器上实测）：装系统包、建用户、配 SSH 密钥登录、装 Xvfb + noVNC + Chrome、tmux、swap、`vps-guard`、BBR 和线路优化等，按[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)执行（B 档整个计划批准一次，锁死风险项当场确认）。<strong>Agent 操作服务器前，先按服务器配置做[服务器保活](#vps-liveness)</strong>，不能因为爆内存让 Agent 和用户连不上 VPS。买服务器、付款、注册、登录 Claude 和 OAuth 由用户本人完成。详细命令见 [S08：VPS Claude 教程（11 页）](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S08-vps-claude-tutorial.pdf)，回答 VPS 路线问题时必附。
 
 ## 核心：环境一致
 
@@ -45,7 +45,7 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 1. <strong>VPS 自己的 IP 就是出口。</strong>最简单，浏览器、Claude Code 都从 VPS 出去。
 2. <strong>套一层家宽出口。</strong>两台机器分工：A 是优化线路 VPS（连接稳定、跑浏览器和开发），B 是家宽出口 VPS（网站看到的 IP）。<strong>浏览器运行在哪台机器，就在哪台机器上给浏览器配出站代理</strong>（例如在 A 上用 SSH 动态转发建 SOCKS5 入口指向 B，再在 A 的浏览器里设置）；只转发桌面入口不等于改了浏览器的出口。详细做法见 [VPS 线路优化与家宽中转教程（R02）](VPS-线路优化与家宽中转教程)，家宽 VPS 选型见推荐报告里的“高端家宽”类。
 
-不管哪种，登录后都要在远程桌面浏览器里确认出口 IP 是预期的那个（WebRTC 不泄漏真实 IP 可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），再由用户在远程桌面浏览器里打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除时区和语言外必须全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)），然后再继续注册和订阅。
+不管哪种，登录后都要在远程桌面浏览器里确认出口 IP 是预期的那个（WebRTC 不泄漏真实 IP 可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），再由用户在远程桌面浏览器里打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除语言外必须全绿（时区要和出口一致）（[做法](整机统一出口-只走-IPv4#browser-acceptance)），然后再继续注册和订阅。
 
 ## 线路优化
 
@@ -56,6 +56,22 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 1. <strong>SSH 密钥：</strong>创建服务器时添加自己的 SSH 公钥，或下载服务商生成的密钥；本机私钥不离开本机。
 2. <strong>SSH 安全（S08 的几种方案）：</strong>公网加 SSH key（最简单）；Tailscale 加 SSH key（适合个人用户，注意备用出口）；改掉 22 端口；跳板机（门槛最高，适合商业化）。选哪种由用户决定，改动前先确认有云控制台的独立救援入口。
 3. <strong>日常开发用户：</strong>不用 root，新建 `dev` 用户并加入 sudo，把授权密钥复制过去，再用 `dev` 重新连接；有条件写 `~/.ssh/config`。
+
+<a id="vps-liveness"></a>
+## 服务器保活：按配置定内存预算，防 OOM 失联（Agent 操作前必做）
+
+Agent 通过 SSH 操作 VPS 时，第一优先级是保住控制通道。内存耗尽（OOM）时，内核 OOM killer 可能杀掉 sshd、tmux 或 Agent 会话；还没触发 OOM 时也可能先陷入 swap 抖动（thrashing），系统失去响应，Agent 和用户都连不上 VPS。所以每次部署、编译、装依赖或开远程浏览器之前，先按服务器规格做资源基线和保活配置，再动手。
+
+1. <strong>资源基线（A 档，只读）：</strong>`nproc`、`free -h`、`swapon --show`、`df -h /`、`cat /proc/pressure/memory`（PSI 内存压力）、`systemctl is-active earlyoom`，以及 `journalctl -k -b | grep -iE "out of memory|oom-kill"` 查本次开机有没有 OOM 记录。用 `free -h` 的 available 一列定内存预算：<strong>至少给系统、sshd 和 tmux 留 512MB</strong>，剩下的才是任务能用的。
+2. <strong>Swap 兜底：</strong>没有 swap 就建 swapfile，内存 2G 及以下建 2G，4G 建 2 到 4G，8G 建 4G；先确认磁盘剩余空间够。`sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`，再在 `/etc/fstab` 加 `/swapfile none swap sw 0 0` 持久化；`/etc/sysctl.d/99-guardian-swap.conf` 写 `vm.swappiness=10`，`sudo sysctl --system` 生效。OpenVZ、LXC 这类容器型 VPS 通常不能开 swap，就只靠内存预算，并告诉用户。
+3. <strong>用户态 OOM 守护（earlyoom）：</strong>`sudo apt install earlyoom`，在 `/etc/default/earlyoom` 写 `EARLYOOM_ARGS="-m 10 -s 10 -r 3600 --avoid ^(sshd|systemd|tmux) --prefer ^(chrome|Xvfb|x11vnc)$"`（正则里不加引号、不留空格：systemd 读这个文件时不处理引号，并按空格拆参数），`sudo systemctl enable --now earlyoom`。可用内存和 swap 都低于 10% 时，它先于内核 OOM killer 动手，优先结束临时远程浏览器，避开 sshd 和 tmux。<strong>不要给 sshd 设 `OOMScoreAdjust=-1000`</strong>：子会话会继承这个值，失控的任务也杀不掉，反而更容易把整机拖死。
+4. <strong>重任务加 cgroup 内存上限：</strong>`npm install`、编译、`docker build`、批量测试这类峰值高的任务，用 `systemd-run --user --scope -p MemoryMax=<预算> -p MemorySwapMax=1G <命令>` 跑，超限只结束这一个任务，不拖垮整机。编译并行度按内存定：2G 机器 `make -j1`，4G 用 `-j2`，不直接用 `-j$(nproc)`。
+5. <strong>控制常驻进程和并发：</strong>远程浏览器（Chrome、Xvfb、x11vnc、noVNC）用完就关（见下文）；2G 机器不要让远程浏览器和编译同时跑；Claude Code 的并行子代理也会叠加内存占用，内存小就减少并行。
+6. <strong>控制通道保活：</strong>长任务一律放在 `tmux` 里跑，SSH 断开任务也不中断；本机 `~/.ssh/config` 给这台 Host 加 `ServerAliveInterval 30`、`ServerAliveCountMax 3`，及时发现断线。
+7. <strong>失联恢复预案：</strong>动手前在计划里写好服务商控制台的带外入口（VNC 或串口控制台）和实例重启方法。真失联了就从控制台登录或重启，恢复后用 `journalctl -k -b -1 | grep -iE "out of memory|oom-kill"` 查上次开机被杀的进程，调小预算再继续，不原样重试。
+8. <strong>复验：</strong>`swapon --show`、`systemctl is-active earlyoom`、`free -h` 读回；改完的配置写进回执，回滚是 `swapoff` 并删 fstab 那一行、`systemctl disable --now earlyoom`。
+
+分档：第 1 步只读是 A 档；建 swap、改 sysctl、装 earlyoom 是 B 档，和部署计划一起批准一次。
 
 ## 开发环境与 Claude Code
 
@@ -72,7 +88,7 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 
 ## 注册、养号、订阅、OAuth（与本机路线一致，但全在 VPS 浏览器里）
 
-1. <strong>注册与养号：</strong>按[账号注册与使用节奏](账号注册与养号节奏)：邮箱注册，Gmail 或 Outlook，Proton 防拦截；<strong>OAuth 之前必须先从 Free 号养号</strong>，Free 至少 3 天再升 Pro，Pro 至少 15 天再升 Max，额度不顶满。
+1. <strong>注册与养号：</strong>Agent 先读[账号注册与使用节奏（A0）](账号注册与养号节奏)，邮箱、升级间隔、额度、并发、接码、KYC 都按 A0 给用户讲；VPS 路线另有一条：<strong>OAuth 之前必须先从 Free 号养号</strong>。
 2. <strong>订阅：</strong>在 VPS 的 Chrome 里打开 claude.ai，用自己的真实账号和支付资料，Settings → Billing 选套餐。支付方式按[支付说明](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/accounts-and-payments.md)，第一项参考 S02。选 Apple 或 Google 内购要在手机上完成，手机端先过[手机端防封要点](手机端防封要点)，并注意手机的出口也要和 VPS 一致。
 3. <strong>OAuth：</strong>VPS 终端里运行 `claude`，需要登录时执行 `/login`，把给出的授权 URL 复制到 <strong>VPS Chrome</strong>，登录并授权，回到终端。
 
@@ -81,6 +97,7 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 - <strong>VPS 自己的 IP 是出口：</strong>用 [vps-guard.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/vps-firewall/vps-guard.sh)，参考 VM 的脚本结构：nftables，入站默认丢弃，只放行回环、已建立连接、来自管理来源（`ADMIN_NET`）的 SSH 和 ping、云 DHCP、IPv6 邻居发现；出站不限制。应用后有 <strong>180 秒保险丝</strong>，没有 `confirm` 就自动回滚。
 - <strong>套家宽、VPS 上也跑 FlClash TUN：</strong>直接用 [VM 的 install-flclash-killswitch.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/vm-killswitch/install-flclash-killswitch.sh)，把 `LAN_NET` 设成你的管理来源网段，`NIC` 设成 VPS 的网卡，出站只走 TUN 或节点真实 IP 和端口，fail-closed。
 - 授权档位（见[分级授权](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)）：`render` 预演是 A 档；<strong>启用防火墙是 C 档</strong>（入站丢弃，可能锁死 SSH），用户当场确认，并在 180 秒保险丝内在另一个会话 `confirm`。
+- <strong>用 mosh 要加 `MOSH=1`：</strong>mosh 握手走 SSH，会话走 UDP 60000–61000；`vps-guard` 默认不放行这段 UDP，启用后 mosh 能握手但会话建不起来。安装时加 `MOSH=1`（例如 `sudo ADMIN_NET=203.0.113.7/32 MOSH=1 vps-guard.sh install`），只对 `ADMIN_NET` 放行这段 UDP；端口段可用 `MOSH_PORTS=60000-61000` 改，只接受 1024–65535。放行范围只到 `ADMIN_NET`，所以 mosh 漫游到管理来源以外的 IP 会断，管理来源用 Tailscale 网段就不受影响。规则是 install 时写进去的，之后改开关要重新 install 并 confirm。
 - 用法与前置：`ADMIN_NET` 必填（固定公网 IP 加 /32，或 Tailscale 网段 100.64.0.0/10）；先 `render` 看规则；<strong>运行前在云控制台确认有独立救援入口，先打快照，在另一个 SSH 会话里确认</strong>，不要只靠一个会话。云厂商安全组和系统防火墙是两层，分别核对。
 - <strong>套家宽、VPS 上跑 TUN 时，白名单要覆盖管理通道自身的出站</strong>（SSH 入站走 `ADMIN_NET`，反向隧道等出站通道走 `TUNNEL_UNIT` 自动放行），详见 [vm-guidance.md 第 4 节](VM-路线#4-客机防火墙fail-closed)。
 - 脚本的规则语法经 `nft -c` 在隔离环境检查过，应用和保险丝流程没有在真实服务器上实测，首次使用按上面的顺序小心进行。
@@ -91,7 +108,7 @@ VPS 同时当出口节点和反向隧道落点时，VPS 侧的 sshd 要这样设
 
 ## 日常
 
-打开 VS Code → Remote-SSH 到工作区 → 打开 `~/workspace/项目` → 终端里 `tmux new -A -s claude` → `claude`。SSH 断开后任务继续，重连后 `tmux attach -t claude`。只有 Claude 登录失效、订阅管理或重新 OAuth 时才启动远程浏览器。定期看 `free -h`、`df -h`；4C8G 建议留 4G swap。
+打开 VS Code → Remote-SSH 到工作区 → 打开 `~/workspace/项目` → 终端里 `tmux new -A -s claude` → `claude`。SSH 断开后任务继续，重连后 `tmux attach -t claude`。只有 Claude 登录失效、订阅管理或重新 OAuth 时才启动远程浏览器。定期看 `free -h`、`df -h`；swap、内存预算和 OOM 守护按[服务器保活](#vps-liveness)。
 
 ## 边界
 

@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `e68cd13`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Windows：Claude 本机数据清理（Agent 提示词，无内置宿主）
 
@@ -115,7 +115,7 @@ Move-Item -LiteralPath (Join-Path $q 'root-0000') -Destination $orig
 
 ## 9. 不做的事
 
-永久删除；轮换设备标识；改系统时区（Windows 不提供）；动注册表；用 `Get-AppxPackage | Remove-AppxPackage` 卸载桌面端（单独确认，且官方提醒 Repair/Reset 会删本地应用数据）；读取凭据内容；清理浏览器站点数据；承诺解封。
+永久删除；轮换设备标识；改系统时区（属于环境对齐，不在清理里做，按[浏览器环境验收](整机统一出口-只走-IPv4#browser-acceptance)第 4 条改）；动注册表；用 `Get-AppxPackage | Remove-AppxPackage` 卸载桌面端（单独确认，且官方提醒 Repair/Reset 会删本地应用数据）；读取凭据内容；清理浏览器站点数据；承诺解封。
 
 ## 10. 限制
 

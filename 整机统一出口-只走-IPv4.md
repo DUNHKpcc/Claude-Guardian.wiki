@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `e68cd13`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
@@ -123,12 +123,17 @@ python scripts/egress_verifier.py check --input <证据文件.json>
 <a id="browser-acceptance"></a>
 ## 5a. 浏览器环境验收：[ip.net.coffee/claude](https://ip.net.coffee/claude/)
 
-所有者 2026-10-26 指定：<strong>环境修复后，用户在实际要用 Claude 的那个浏览器里打开 https://ip.net.coffee/claude/ 做验收，除了“时区”和“语言”两项，其他必须全绿。</strong>
+所有者 2026-10-26 指定：<strong>环境修复后，用户在实际要用 Claude 的那个浏览器里打开 https://ip.net.coffee/claude/ 做验收，除了“语言”一项，其他必须全绿。</strong>所有者 2026-10-28 补充：<strong>本机和手机也要求时区与出口一致</strong>，时区一项同样要绿（VM、VPS 原本就这样要求）。
 
 1. 先做完第 5 节判定（`established`），再打开这个页面；浏览器用平时用的那个配置文件，不换浏览器、不开无痕。
-2. 逐项看：出口 IP（中国出口 IPv4、Cloudflare 出口 IP、Claude AI 出口 IP 三个要一致，等于预期出口）、Claude AI 信任评分、Claude 支持地区、IP 属性、VPN／代理／Tor／机器人／滥用记录、claude.ai 与 anthropic.com 可用性、DNS 泄露检测、WebRTC UDP 泄露检测、设备信息。<strong>时区、语言以外有任何一项不是绿色，验收不通过</strong>，回到对应层修（出口不一致看第 2 节规则与 TUN，DNS 泄露看 DNS，WebRTC 看本地探测页和浏览器策略，IP 属性或信任评分不绿就换出口 IP，见[固定出口 IP 的来源](固定出口-IP-的来源)），修完重新跑第 5 节再打开这个页面。
+2. 逐项看：出口 IP（中国出口 IPv4、Cloudflare 出口 IP、Claude AI 出口 IP 三个要一致，等于预期出口）、Claude AI 信任评分、Claude 支持地区、IP 属性、VPN／代理／Tor／机器人／滥用记录、claude.ai 与 anthropic.com 可用性、DNS 泄露检测、WebRTC UDP 泄露检测、设备信息。<strong>语言以外有任何一项不是绿色，验收不通过</strong>，回到对应层修（出口不一致看第 2 节规则与 TUN，DNS 泄露看 DNS，WebRTC 按[浏览器插件或策略、TUN 严格路由](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)修，IP 属性或信任评分不绿就换出口 IP，见[固定出口 IP 的来源](固定出口-IP-的来源)），修完重新跑第 5 节再打开这个页面。
 3. 页面出现“当前为 IPv6 环境”的提示也算不通过，按第 2 节关 IPv6。
-4. 时区和语言不要求绿色，不为了让它变绿去改系统时区、语言。
+4. <strong>时区与出口一致：</strong>系统时区设成出口 IP 所在地区的时区（出口在美东用 `America/New_York`，美西用 `America/Los_Angeles`），并关掉“自动设置时区”，否则系统会按位置改回去。改之前记下原时区，展示目标和影响，按 C 档让用户当场确认。
+   - macOS：系统设置 → 通用 → 日期与时间，关掉自动设置时区；改时区用 `scripts/native_claude_state_mac.py timezone <IANA 时区>`，见 [cleanup-cli-usage.md](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/cleanup-cli-usage.md)。
+   - Windows：设置 → 时间和语言 → 日期和时间，关掉“自动设置时区”；PowerShell 先 `Get-TimeZone` 记原值，再 `Set-TimeZone -Id "Eastern Standard Time"`（美西是 `Pacific Standard Time`，`tzutil /l` 列出全部 Id），恢复用 `Set-TimeZone -Id <原值>`。
+   - Linux（VM、VPS）：`timedatectl set-timezone America/New_York`，见 [VM 指引](VM-路线)。
+   - 改完重启浏览器再打开验收页，时区一项变绿才算过。语言不要求绿色，不为了让它变绿去改系统语言。
+   - 手机：iOS 在设置 → 通用 → 日期与时间，关掉“自动设置”，选出口所在城市（美东选 New York）；Android 在设置 → 系统 → 日期和时间，关掉“自动设置时区”（各厂商叫法不同，也叫“使用网络提供的时区”），选出口所在时区。见[手机端防封要点](手机端防封要点)。
 5. 这个页面会从浏览器测 claude.ai、anthropic.com 的可用性，属于接触 Claude：由用户本人打开，Agent 不代开、不用浏览器自动化去打开；把每项的颜色告诉 Agent（截图前遮住 IP），Agent 据此判断通过与否。
 6. 用完按 [痕迹清理](环境痕迹清理-代理-VPN-终端历史) 清浏览历史和 Shell 历史里的查 IP 记录。
 

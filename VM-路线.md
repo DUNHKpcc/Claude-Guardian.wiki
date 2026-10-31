@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vm-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vm-guidance.md) 自动生成（提交 `e68cd13`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vm-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vm-guidance.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VM 路线：客机系统、网卡、出口与防火墙
 
@@ -77,7 +77,7 @@ bash install-flclash-killswitch.sh uninstall    # 卸载并删除规则
 
 <strong>时区、语言与 NTP：</strong>出口对齐的是出口 IP 的地理位置，不是 VPS 的系统时钟（VPS 多是 UTC）：出口在美东就用 `America/New_York` 和 `en_US.UTF-8`，与浏览器 JS 时区一致。killswitch 默认拦截 NTP（UDP 123 不在白名单），`timedatectl` 会显示 unsynchronized；要么把 NTP 服务器加进白名单，要么接受虚拟机 RTC 的走时。
 
-<strong>保险丝与验收：</strong>应用规则后有 180 秒保险丝，没有执行 `confirm` 就自动回滚，避免锁死。装好后手动验收：出口 IP 是固定出口；浏览器打开 browserleaks.com/webrtc 和 dnsleaktest.com（WebRTC 也可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），确认没有真实 IP 和真实 DNS；`pkill FlClashCore` 后确认 curl 和 DNS 全部失败，重启 FlClash 后恢复。最后由用户在 VM 里的浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除时区和语言外必须全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
+<strong>保险丝与验收：</strong>应用规则后有 180 秒保险丝，没有执行 `confirm` 就自动回滚，避免锁死。装好后手动验收：出口 IP 是固定出口；浏览器打开 browserleaks.com/webrtc 和 dnsleaktest.com（WebRTC 也可用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)），确认没有真实 IP 和真实 DNS；`pkill FlClashCore` 后确认 curl 和 DNS 全部失败，重启 FlClash 后恢复。最后由用户在 VM 里的浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除语言外必须全绿（时区要和出口一致）（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
 
 <strong>macOS 客机：</strong>没有对应脚本。按[本机路线 L2](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md) 的做法评估 LuLu 或系统防火墙，同样要求 TUN 掉线时不直连。
 
@@ -88,7 +88,7 @@ Agent 的角色：解释脚本做什么、检查前置条件、核对参数，�
 客机环境就绪后，按本机路线的顺序继续：
 
 1. <strong>接触前门禁</strong>：PC0，不接触 Claude；登录、支付逐项批准（见 [V3](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md)）。
-2. <strong>注册与养号</strong>：邮箱注册、Gmail 或 Outlook、Proton，Free 至少 3 天再升 Pro，Pro 至少 15 天再升 Max，见[账号注册与使用节奏](账号注册与养号节奏)。
+2. <strong>注册与养号</strong>：Agent 先读[账号注册与使用节奏（A0）](账号注册与养号节奏)，邮箱、升级间隔、额度、并发、接码、KYC 都按 A0 给用户讲。
 3. <strong>订阅与支付</strong>：按[支付说明](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/accounts-and-payments.md)，第一项参考 S02；选 Apple 或 Google 内购时，手机端先过[手机端防封要点](手机端防封要点)。
 4. <strong>日常</strong>：宿主网络 → 启动 VM → 客机时钟与网络状态 → 选定客户端；宿主换网、VM 暂停恢复、更新后重测出口和防火墙。
 
