@@ -53,4 +53,4 @@
 
 不要在频道、群或 Issue 里发真实账号、凭据、订阅链接、节点密码或完整代理配置。
 
-页面由仓库 `tools/export_wiki.py` 生成（提交 `db46474`）。
+页面由仓库 `tools/export_wiki.py` 生成（提交 `e053a31`）。
