@@ -1,15 +1,20 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/exit-consistency.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/exit-consistency.md) 自动生成（提交 `4d8a237`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/exit-consistency.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/exit-consistency.md) 自动生成（提交 `db46474`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 出口与本机环境一致：TCP 延迟、TCP 指纹、UA
 
 所有者 2026-11-01 提供。选出口、选本机系统、做浏览器验收、用户问到改 UA 时都按本文。出口 IP 从哪来见[固定出口 IP 的来源](固定出口-IP-的来源)，浏览器验收见[整机统一出口 5a](整机统一出口-只走-IPv4#browser-acceptance)。
 
-<strong>为什么要一致：</strong>经代理访问网站时，网站看到的 TCP 连接是从出口服务器发起的，TCP 层的特征（延迟、TTL、TCP 指纹）属于出口那台机器；浏览器的 UA、`navigator.platform`、Client Hints、TLS 指纹属于你本机的浏览器。两边各说各的系统，或者延迟和出口所在地对不上，就是环境矛盾。
+<strong>为什么要一致：UA 声称的系统和浏览器，会被拿来和 TCP 指纹、TLS 指纹、JS 环境等对比，看是否自相矛盾。</strong>经代理访问时，这几层来自两个地方：
+
+- <strong>出口服务器：</strong>网站看到的 TCP 连接是出口发起的，TCP 指纹（TTL、窗口、选项）是出口的系统。
+- <strong>本机浏览器：</strong>UA、TLS 指纹、JS 环境（`navigator.platform`、Client Hints）都是本机的。
+
+所以本机系统要和出口系统一致（第 2 节）；改 UA 只改了其中一层，其余几层照旧，矛盾还在（第 3 节）。
 
 ## 1. TCP 延迟
 
-解决办法有两个：
+网站测到的 TCP 握手延迟只是出口到网站这一段；浏览器里请求的延迟还要加上本机到出口这一段。两者差得越多，越像经过了代理，所以要缩短本机到出口这一段。解决办法有两个：
 
 1. <strong>选线路优秀的美国 VPS 做出口。</strong>线路差的美国 VPS 延迟高、晚高峰抖动大；按 [VPS 推荐报告索引 R01](VPS-推荐报告) 和[自建梯怎么选 VPS](固定出口-IP-的来源#自建梯怎么选-vps) 选优化线路的机器，已有的机器按[线路优化](线路优化)诊断。
 2. <strong>选物理距离近的出口，例如日本。</strong>物理距离近，延迟天然低。
@@ -20,7 +25,7 @@
 
 - <strong>Android：</strong>内核就是 Linux，天生不用担心。
 - <strong>Mac 和 iOS：</strong>和 Linux 的 TTL 差异不大。
-- <strong>Windows：</strong>默认 TTL 是 128，Linux、macOS、iOS、Android 是 64，和 Linux 出口差得最远。Windows 用户在 Linux 客机里使用，按 [VM 路线](VM-路线)装 Omarchy 客机；或者走 [VPS 路线](VPS-路线)，直接在 Linux 开发机上用。
+- <strong>Windows：</strong>UA 说是 Windows，网站预期的 TTL 在 128 左右（Windows 默认值），经 Linux 出口看到的是 64 左右（Linux、macOS、iOS、Android 的默认值），差得最远。Windows 用户在 Linux 客机里使用，按 [VM 路线](VM-路线)装 Omarchy 客机；或者走 [VPS 路线](VPS-路线)，直接在 Linux 开发机上用。
 
 自建出口的系统在服务器上用 `cat /etc/os-release` 查。
 
