@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/sources/S03-source-text.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S03-source-text.md) 自动生成（提交 `012ac10`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/sources/S03-source-text.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S03-source-text.md) 自动生成（提交 `bad6d78`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 > 原始 PDF（第 4 页手机端表格、第 5 页短期封号时间线是图片）：[S03-claude-experience.pdf](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/sources/S03-claude-experience.pdf)
 
