@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `4d8a237`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
@@ -134,8 +134,9 @@ python scripts/egress_verifier.py check --input <证据文件.json>
    - Linux（VM、VPS）：`timedatectl set-timezone America/New_York`，见 [VM 指引](VM-路线)。
    - 改完重启浏览器再打开验收页，时区一项变绿才算过。语言不要求绿色，不为了让它变绿去改系统语言。
    - 手机：iOS 在设置 → 通用 → 日期与时间，关掉“自动设置”，选出口所在城市（美东选 New York）；Android 在设置 → 系统 → 日期和时间，关掉“自动设置时区”（各厂商叫法不同，也叫“使用网络提供的时区”），选出口所在时区。见[手机端防封要点](手机端防封要点)。
-5. 这个页面会从浏览器测 claude.ai、anthropic.com 的可用性，属于接触 Claude：由用户本人打开，Agent 不代开、不用浏览器自动化去打开；把每项的颜色告诉 Agent（截图前遮住 IP），Agent 据此判断通过与否。
-6. 用完按 [痕迹清理](环境痕迹清理-代理-VPN-终端历史) 清浏览历史和 Shell 历史里的查 IP 记录。
+5. <strong>UA 保持浏览器原生：</strong>不装改 UA 的插件、不开 UA 覆盖；设备信息一项不绿，先查这个。原因和 TCP 指纹、延迟的做法见[出口与本机环境一致](出口与本机环境一致-延迟-TCP-指纹-UA)。
+6. 这个页面会从浏览器测 claude.ai、anthropic.com 的可用性，属于接触 Claude：由用户本人打开，Agent 不代开、不用浏览器自动化去打开；把每项的颜色告诉 Agent（截图前遮住 IP），Agent 据此判断通过与否。
+7. 用完按 [痕迹清理](环境痕迹清理-代理-VPN-终端历史) 清浏览历史和 Shell 历史里的查 IP 记录。
 
 ## 6. 回滚
 

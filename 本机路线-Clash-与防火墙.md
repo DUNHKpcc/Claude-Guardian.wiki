@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `4d8a237`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
@@ -15,8 +15,9 @@
 2. <strong>先看后改：</strong>只读收集现状（当前防火墙状态、现有规则、代理进程路径、TUN 网卡名、节点真实 IP 和端口），不改任何东西。
 3. <strong>按授权档位做（[authorization-tiers.md](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)）：</strong>把能自行撤销、不切断访问的步骤合成一张<strong>计划</strong>，用户批准一次，Agent 连续执行；到可能锁死自己的步骤（默认出站切成阻止等）暂停，写确认单，用户确认后才继续。每步都写清目标、原值→新值、影响、回滚方法、验证方法。
 4. <strong>顺序固定：</strong>先让 Clash 的 TUN 跑通并确认出口，再加防火墙。顺序反了会把自己锁在外网之外。
-5. <strong>必须做故障演练：</strong>防火墙装好后，停掉代理核心，确认外网全部失败（没有直连），再启动代理确认恢复。没演练就不能说 kill switch 成功，只能说"规则已配置，未验证"。
-6. <strong>保留回滚路径：</strong>动手前导出现有规则，备好撤销命令；有第二个会话或另一台设备可以操作，不要只有一个入口。
+5. <strong>Agent 就在这台电脑上时：</strong>开 TUN、切默认出站为阻止、故障演练都会切断 Agent 自己调用模型的连接，先按 [Agent 和被改的网络在同一台机器上](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-on-target.md) 查清 Agent 链路，会一直断开的步骤交给用户在终端执行。
+6. <strong>必须做故障演练：</strong>防火墙装好后，停掉代理核心，确认外网全部失败（没有直连），再启动代理确认恢复。没演练就不能说 kill switch 成功，只能说"规则已配置，未验证"。
+7. <strong>保留回滚路径：</strong>动手前导出现有规则，备好撤销命令；有第二个会话或另一台设备可以操作，不要只有一个入口。
 
 <a id="delivery-scope"></a>
 ## 替别人交付：先说范围，按验收单交

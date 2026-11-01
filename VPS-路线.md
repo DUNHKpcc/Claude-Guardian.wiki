@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `9d0b837`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/vps-guidance.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/vps-guidance.md) 自动生成（提交 `4d8a237`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # VPS 路线：开发机（环境一致）
 
@@ -60,7 +60,7 @@ S08 的结论是：像示例里这样的机房 IP 算好的，直接用没问题
 <a id="vps-liveness"></a>
 ## 服务器保活：按配置定内存预算，防 OOM 失联（Agent 操作前必做）
 
-Agent 通过 SSH 操作 VPS 时，第一优先级是保住控制通道。内存耗尽（OOM）时，内核 OOM killer 可能杀掉 sshd、tmux 或 Agent 会话；还没触发 OOM 时也可能先陷入 swap 抖动（thrashing），系统失去响应，Agent 和用户都连不上 VPS。所以每次部署、编译、装依赖或开远程浏览器之前，先按服务器规格做资源基线和保活配置，再动手。
+Agent 通过 SSH 操作 VPS 时，第一优先级是保住控制通道。Agent 直接跑在这台 VPS 上、又要在上面开 TUN 或装防火墙时，另按 [Agent 和被改的网络在同一台机器上](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-on-target.md) 做。内存耗尽（OOM）时，内核 OOM killer 可能杀掉 sshd、tmux 或 Agent 会话；还没触发 OOM 时也可能先陷入 swap 抖动（thrashing），系统失去响应，Agent 和用户都连不上 VPS。所以每次部署、编译、装依赖或开远程浏览器之前，先按服务器规格做资源基线和保活配置，再动手。
 
 1. <strong>资源基线（A 档，只读）：</strong>`nproc`、`free -h`、`swapon --show`、`df -h /`、`cat /proc/pressure/memory`（PSI 内存压力）、`systemctl is-active earlyoom`，以及 `journalctl -k -b | grep -iE "out of memory|oom-kill"` 查本次开机有没有 OOM 记录。用 `free -h` 的 available 一列定内存预算：<strong>至少给系统、sshd 和 tmux 留 512MB</strong>，剩下的才是任务能用的。
 2. <strong>Swap 兜底：</strong>没有 swap 就建 swapfile，内存 2G 及以下建 2G，4G 建 2 到 4G，8G 建 4G；先确认磁盘剩余空间够。`sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`，再在 `/etc/fstab` 加 `/swapfile none swap sw 0 0` 持久化；`/etc/sysctl.d/99-guardian-swap.conf` 写 `vm.swappiness=10`，`sudo sysctl --system` 生效。OpenVZ、LXC 这类容器型 VPS 通常不能开 swap，就只靠内存预算，并告诉用户。
@@ -104,7 +104,14 @@ Agent 通过 SSH 操作 VPS 时，第一优先级是保住控制通道。内存�
 
 ## 作为隧道中转的 VPS（进阶路线）
 
-VPS 同时当出口节点和反向隧道落点时，VPS 侧的 sshd 要这样设：`ClientAliveInterval 15`、`ClientAliveCountMax 2`，僵尸连接 30 秒内回收，否则旧连接占着回环端口，新隧道绑不上。`authorized_keys` 里给隧道密钥加限制时，选项值一律写<strong>无引号</strong>：`restrict,permitlisten=127.0.0.1:2222`。带字面反斜杠和引号的写法会让 OpenSSH 8.9 静默拒绝 `tcpip-forward`，服务端日志是干净的，客户端只报 `remote port forwarding failed`。完整排查顺序和整条路线见 [advanced-route.md](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/advanced-route.md)。
+VPS 同时当出口节点和反向隧道落点时，按这个顺序初始化 sshd：
+
+1. `~/.ssh` 设 700、`authorized_keys` 设 600；管理端公钥和隧道公钥用 `grep -qF` 判断后再追加，重复运行不出重复行。
+2. 改 sshd 用 drop-in，不碰主配置：`/etc/ssh/sshd_config.d/99-tunnel.conf` 写 `PubkeyAuthentication yes`、`ClientAliveInterval 15`、`ClientAliveCountMax 2`。新版 Ubuntu 的 `PubkeyAuthentication` 可能没开；`ClientAlive` 让僵尸连接 30 秒内回收，否则旧连接占着回环端口，新隧道绑不上。主配置里没有 `Include /etc/ssh/sshd_config.d/*.conf` 时，先备份再加到第一行。
+3. <strong>`sshd -t` 先验证再 `systemctl restart ssh`</strong>，改完从另一个会话验证能登录，原会话不要先关。
+4. 防火墙分三层看：`ufw status`、`iptables -S INPUT`，以及云厂商安全组，放行 sshd 端口。
+
+<strong>`authorized_keys` 的 options 要逐台实测。</strong>OpenSSH 8.9 上，带字面反斜杠和引号的 `restrict,permitlisten=\"127.0.0.1:2222\"` 会静默拒绝 `tcpip-forward`，无引号的 `restrict,permitlisten=127.0.0.1:2222` 可用；Ubuntu 24.04（sshd 9.6p1）上，`permitlisten` 本身就让整行失效（无引号也一样，升级 openssh-server 也没用），表现是隧道 `activating` 循环、服务端日志只有 `[preauth]` 断开。实测不通就用无 options 的行，靠架构兜底：落点只绑回环、隧道密钥只放在目标机、`ClientAlive` 清僵尸。排查方法见 [advanced-route.md 第 3 节](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/advanced-route.md#3-隧道专属的坑)。
 
 ## 日常
 
