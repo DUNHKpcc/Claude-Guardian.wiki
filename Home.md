@@ -41,6 +41,7 @@
 - [S05 Claude 本地防护实战](S05-Claude-本地防护实战)
 - [S07 IP 质量与网络测试清单](S07-IP-质量与网络测试清单)
 - [VPS Claude 教程 文字版](VPS-Claude-教程-文字版)
+- [S10 Windows 部署经验与桌面开关复盘](S10-Windows-部署经验与桌面开关复盘)
 - [VPS 推荐报告](VPS-推荐报告)
 - [VPS 线路优化与家宽中转教程](VPS-线路优化与家宽中转教程)
 
@@ -53,4 +54,4 @@
 
 不要在频道、群或 Issue 里发真实账号、凭据、订阅链接、节点密码或完整代理配置。
 
-页面由仓库 `tools/export_wiki.py` 生成（提交 `bad6d78`）。
+页面由仓库 `tools/export_wiki.py` 生成（提交 `8dcd7f7`）。

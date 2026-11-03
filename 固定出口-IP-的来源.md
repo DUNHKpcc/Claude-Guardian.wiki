@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `bad6d78`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/egress-ip-options.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/egress-ip-options.md) 自动生成（提交 `8dcd7f7`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：固定出口 IP 的三种来源（所有者指定，2026-10-21）
 
@@ -39,6 +39,8 @@
 4. <strong>重点注意版本兼容性</strong>（所有者 2026-10-25）：不要出现桌面端 Clash Verge 能连上、移动端小火箭和 FlClash 连不上的情况。3x-ui 的 Xray core、协议和传输选项要选<strong>用户所有客户端都支持</strong>的组合，面板里新加的选项不确定客户端支不支持就先不开。节点建好后，用用户实际要用的每一个客户端（桌面、iOS、Android）各连一次、各测一次出口，全部能连才算建好；只测了桌面端不算。
 
 Agent 说明方向和需要注意的点；用户买好 VPS 并给出访问方式后，Agent 可按最新教程部署，不代买、不代付款。部署前走备份、差异展示和分级授权。
+
+所有者的 [S10 第七节：3x-ui、REALITY、Hysteria2、证书与订阅实战](S10-Windows-部署经验与桌面开关复盘#vps-protocols)保留了完整排障过程；客户端 UDP 和配置是否加载接着看[第八节](S10-Windows-部署经验与桌面开关复盘#verge-runtime)。这是历史版本组合的案例，先核对当前版本与实际客户端，不把“全系不兼容”等原作者判断当通则；安装、订阅和证书操作仍按原有授权执行。
 
 ## 自建梯怎么选 VPS
 

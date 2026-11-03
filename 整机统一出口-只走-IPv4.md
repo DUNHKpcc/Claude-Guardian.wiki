@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `bad6d78`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/whole-machine-ipv4.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/whole-machine-ipv4.md) 自动生成（提交 `8dcd7f7`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 整机统一出口：只走 IPv4，不走 IPv6（Clash Verge，Mac 与 Windows）
 
@@ -32,6 +32,8 @@ rules:
 <strong>注意：</strong>客户端设置界面只有在对应开关启用时才覆盖合并文件里的同名字段（真机核实：TUN 总开关来自 `enable_tun_mode`，DNS 覆写来自 `enable_dns_settings`，两者启用时界面里的 `tun:`、`dns:` 段与最终运行配置一致）；改完以运行时配置读回为准。<strong>严格路由默认可能是关的</strong>：关着时停掉代理核心，流量会回落直连，fail-closed 就要靠 LuLu 或系统防火墙拦直连，建议在界面里开启严格路由作为第二道防线。
 
 客户端设置里对应：TUN 模式开启，严格路由（strict-route）开启；DNS 开启、IPv6 关闭、增强模式 fake-ip；`dns-hijack` 接管 53 端口。Fake-IP 的边界和回滚后清 DNS 缓存见 [macOS DNS 经验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/macos-dns-case-lessons.md) 和 [agent-remediation 第 10 条](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)。
+
+<strong>Windows 实战补充：</strong>[S10 第八节](S10-Windows-部署经验与桌面开关复盘#verge-runtime)记录了订阅与 DNS 覆写冲突、GUI 旧状态回写、singleton 和用户/SYSTEM 会话造成配置未加载的案例。先确定当前配置由谁生成，再选一个维护入口；配置文件写入成功不等于核心已加载，以实际运行配置读回为准。DNS 通不代表 UDP 通，节点 UDP 能力与 STUN 结果分开检查；工具 STUN 通过也不能替代浏览器 WebRTC 取证，见[第十节与编者注](S10-Windows-部署经验与桌面开关复盘#network-evidence)。
 
 规则里<strong>不要保留</strong> `GEOIP,CN,DIRECT` 之类的直连规则，除非用户明确要这个例外；例外要逐条列出（目的范围、协议、原因），判定里 `direct_exceptions` 填 `listed`，没列清楚的填 `unlisted`，会判失败。
 
@@ -67,7 +69,7 @@ python3 scripts/network_check.py run --target-ref <别名> --proxy http://127.0.
 
 | 要证明的 | Mac | Windows |
 | --- | --- | --- |
-| TUN 开启、默认路由经 TUN | `route -n get default` 看接口是 `utun*`；`ifconfig | grep utun` | `Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric`；`Get-NetAdapter` 找 TUN 网卡 |
+| TUN 开启、去往外网的路由经 TUN | `route -n get 1.1.1.1` 看接口是 `utun*`（不要看 `get default`：TUN 加的是更具体的路由，默认路由可能仍在物理网卡）；`ifconfig | grep utun` | `Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric`；`Get-NetAdapter` 找 TUN 网卡 |
 | IPv4 出口（浏览器、终端、其他应用、后台各取一次） | 终端 `curl -4 -sS --max-time 10 https://ifconfig.me`；浏览器打开检测页 | `curl.exe -4 -sS --max-time 10 https://ifconfig.me`；浏览器同上 |
 | IPv6 不可达 | `curl -6 -sS --max-time 10 https://ifconfig.me`，应失败 | `curl.exe -6 -sS --max-time 10 https://ifconfig.me`，应失败 |
 | WebRTC | 包内[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html) | 同左 |

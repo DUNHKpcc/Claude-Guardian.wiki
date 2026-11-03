@@ -1,12 +1,12 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `bad6d78`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `8dcd7f7`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
-适用：用户已选<strong>本机路线</strong>（Mac 或 Windows），出口 IP 已经定了来源（见[固定出口 IP 的来源](固定出口-IP-的来源)），现在要在自己的电脑上让<strong>所有公网流量只走同一个代理出口</strong>，代理掉线时不直连（fail-closed）。本机路线不提供脚本，<strong>全部用提示词引导</strong>：Agent 一步一步问、说明、出变更卡，用户在自己的电脑上操作，或经逐项批准后由 Agent 在获准的会话里执行。
+适用：用户已选<strong>本机路线</strong>（Mac 或 Windows），出口 IP 已经定了来源（见[固定出口 IP 的来源](固定出口-IP-的来源)），现在要在自己的电脑上让<strong>所有公网流量只走同一个代理出口</strong>，代理掉线时不直连（fail-closed）。Windows 不提供脚本，<strong>全部用提示词引导</strong>；Mac 用一个 PF 脚本加提示词：Agent 一步一步问、说明、出变更卡，用户在自己的电脑上操作，或经逐项批准后由 Agent 在获准的会话里执行。
 
 - <strong>Windows：</strong>用系统自带的 Windows 防火墙（Windows Defender 防火墙）。
-- <strong>Mac：</strong>依赖第三方软件 LuLu（Objective-See 的免费开源出站防火墙）。
+- <strong>Mac：</strong>用系统自带的 PF，经 [guardian-pf-killswitch.sh](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/mac-killswitch/guardian-pf-killswitch.sh) 按网卡拦（ADR-054）。不再用 LuLu 做 kill switch，原因见下面 Mac 一节。
 - 整机统一出口只走 IPv4 的配置、取证和判定见[整机统一出口](整机统一出口-只走-IPv4)；整机统一路径、明确例外、IPv4_ONLY 的要求见[现行整机统一路径](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#ipv4-only-policy)；DNS、IPv6、WebRTC 的证据解释见[网络与修复建议](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/network-and-remedies.md)。
 
 ## 通用工作方式（两个系统相同）
@@ -24,14 +24,15 @@
 
 替客户、同事、家人做本机路线（Mac 和 Windows 都适用）时按下面做。起因（2026-10-30 反馈）：有人给客户做 Windows 时另写防火墙执行器和恢复程序，执行器反复出错，一天一夜没交付。
 
-1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 LuLu 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；没有 Windows 写入引擎、常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
-2. <strong>断线保护不用另写程序：</strong>默认出站阻止和 `guardian-*` 规则是系统防火墙的持久配置，核心崩溃、TUN 掉线、重启后都照样生效。TUN 恢复交给客户端的服务模式和开机自启；恢复之前只断网、不直连。客户端没有受支持的自启入口就告诉客户，不自建服务（[修复后的复验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)）。
+1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 PF 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；没有 Windows 写入引擎、常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
+2. <strong>断线保护不用另写程序：</strong>默认出站阻止和 `guardian-*` 规则是系统防火墙的持久配置，但配置保留不等于保护已验证：现有宽放行、未启用的配置文件、TUN 重建后的接口变化都要核对（[S10 第三节](S10-Windows-部署经验与桌面开关复盘#windows-firewall)、[第九节](S10-Windows-部署经验与桌面开关复盘#tun-firewall-lifecycle)）。TUN 恢复交给客户端的服务模式和开机自启；验收须证明恢复之前只断网、不直连。客户端没有受支持的自启入口就告诉客户，不自建服务（[修复后的复验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)）。
 3. <strong>验收单，每项报通过／未通过／未做：</strong>
    1. <strong>一次取证：</strong>TUN 开着、Claude Desktop 运行时跑一次 `network_check.py run --failure-drill`，交给 `egress_verifier.py` 判定（[整机统一出口](整机统一出口-只走-IPv4)）。出口、DNS、IPv6、UDP（STUN 映射和 TCP 出口一致，见 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)）、停核心演练都在这一次里，不分开重测。
-   2. <strong>防火墙读回：</strong>三个配置文件默认出站都是 Block，`guardian-*` 规则齐全。上不了网时才用分层诊断。
+   2. <strong>防火墙读回：</strong>三个配置文件都启用且默认出站都是 Block，`guardian-*` 规则齐全，并核对其他 Allow 规则是否仍放过直连。上不了网时才用分层诊断。
    3. <strong>重启演练：</strong>重启后、客户端起来之前外网不通；自启、TUN 恢复后正常；默认出站仍是 Block。客户本人在场的本机按 B 档，远程按 C 档（重启后可能连不回来）。
    4. <strong>浏览器验收：</strong>客户本人在实际用的浏览器打开 https://ip.net.coffee/claude/，除语言外全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
-   5. <strong>前四项都过，客户本人登录 Claude。</strong>
+   5. <strong>若另行交付桌面开关：</strong>按客户的实际入口验收“双击 → UAC → 三档状态读回 → 联网/阻断行为”，不能用 SSH、SYSTEM 任务或手输带 Bypass 的调试命令代替。完整事故复盘和快捷方式配方见 [S10 晚间复盘](S10-Windows-部署经验与桌面开关复盘#desktop-launcher)，不要求所有交付都开发开关。
+   6. <strong>前四项及实际交付的开关都过，客户本人登录 Claude。</strong>
 4. <strong>超出 Skill 的自动化先报工作量：</strong>一键脚本、自写执行器、常驻守护这类，先说要额外开发什么、大概多久，客户同意再做；能按第 1 到 7 步手动做完的先手动交付。
 5. <strong>每过一项就告诉客户：</strong>某一步重试一次仍失败，先回到安全状态（保险丝还在，或默认出站已恢复为允许），再说清卡在哪一项、下一步谁做。没全过就报哪几项过了、哪几项没过。
 
@@ -48,21 +49,25 @@
 5. <strong>验证出口：</strong>浏览器和终端分别确认出口 IP 是预期的那个；WebRTC 用包内的[本地探测页](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/assets/webrtc-probe.html)检查，有泄露按 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)装插件或写策略；DNS 用检测页确认没有明显的本地运营商解析。最后由用户在浏览器打开 https://ip.net.coffee/claude/ 做浏览器环境验收，除语言外必须全绿（时区要和出口一致）（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
 6. <strong>只读盘点：</strong>需要看现有 Clash 配置和控制器时，用只读盘点（`inventory_cli.py`），不读订阅正文、控制器密钥或个人配置哈希。
 
-### Mac 的防火墙：LuLu（第三方）
+### Mac 的防火墙：PF 脚本（未在真机验证）
 
-LuLu 是按进程和目的地过滤出站连接的应用防火墙，<strong>不是系统自带</strong>。Agent 要先把这一点和影响讲清楚，用户同意才继续。
+<strong>为什么不用 LuLu（Issue #17 实测）：</strong>LuLu 按“哪个进程发起连接”过滤，判断发生在路由之前，分不出流量是进 TUN 还是直连。只给代理核心放行时，正常经 TUN 的连接（比如 curl 连 1.1.1.1）照样被按 curl 进程拦掉；反过来给每个应用都放行，TUN 一掉它们又能直连。所以 LuLu 做不了“走 TUN 放行、直连拦截”。已经装了 LuLu 的，用 PF 前把它的默认拒绝关掉（切回放行或退出），否则会和 PF 叠加，把 TUN 流量拦掉。
 
-1. <strong>来源与权限：</strong>只从 Objective-See 官方渠道获取；安装需要在“系统设置 → 隐私与安全性”里批准系统扩展，由用户自己点。核实当前版本的许可和兼容性、卸载方法。
-2. <strong>想要的效果：</strong>除代理核心之外，其他进程不能直接出站；代理核心只能连节点的真实 IP 和端口；本地回环和必要的局域网例外逐项确认。
-3. <strong>配置思路（界面名称以当前版本为准）：</strong>
-   - 把 LuLu 设成阻止未匹配规则的连接的模式（Block Mode），或在首次弹窗时对不认识的进程选择阻止。
-   - 给<strong>代理核心进程</strong>建一条允许规则，目的地限定为节点的真实 IP 和端口；进程名和路径在活动监视器和 LuLu 弹窗里核对，不凭名字猜。
-   - TUN 虚拟网卡上的流量由系统路由到核心，核心再经物理网卡出站，所以允许规则要加在<strong>核心</strong>身上，不是每个应用。
-   - Apple 系统进程是否默认放行取决于 LuLu 的设置，要查看当前选项并告知用户影响。
-4. <strong>覆盖范围必须实测：</strong>LuLu 对部分系统进程和某些连接类型的过滤有限，<strong>不能假设全覆盖</strong>。用故障演练验证：退出 Clash Verge 并停掉服务模式的核心，确认浏览器、终端、其他常用应用都连不出去；再启动恢复。
-5. <strong>回滚：</strong>在 LuLu 里删除自己加的规则或切回放行模式；必要时按官方方法卸载。
+<strong>PF 怎么拦：</strong>按网卡，不按进程。物理网卡（Wi-Fi、有线、雷雳网桥等）只放行发往节点真实 IP 和端口的连接，加 DHCP，可选核心解析节点用的 DNS（`BOOTSTRAP_DNS`）和局域网例外（`LAN_NET`）；其余出站一律丢弃。TUN（utun）和回环不受影响。核心或 TUN 停掉后，应用流量落到物理网卡，被拦，不会直连。规则放在 `com.apple/claude-guardian` 子 anchor 里，不改 `/etc/pf.conf`；Apple 的 TN3165 说 PF 不是稳定接口，所以系统大版本更新后要重做故障演练（ADR-054）。
 
-Mac 上不建议自己写 PF 规则：Apple 的技术说明不建议把 PF 当稳定接口使用，规则和系统的交互难以预测（见 ADR-006）。
+步骤（授权档位见 [authorization-tiers.md](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/authorization-tiers.md)）：
+
+1. <strong>前提：</strong>先按上一节让 TUN 跑通并确认出口；LuLu 的默认拒绝已关；节点用 IPv4（IPv6 节点会被跳过）。
+2. <strong>看规则（A 档，不改系统）：</strong>`bash guardian-pf-killswitch.sh render`，核对网卡列表包含实际在用的网卡、节点是真实 IP（不是 198.18.x.x）、端口齐全。节点在 proxy-providers 里或解析不出时，用 `NODE_IPS`、`NODE_PORTS` 指定。
+3. <strong>加载（C 档，当场确认）：</strong>`sudo bash guardian-pf-killswitch.sh apply`，默认 180 秒保险丝，不确认就自动撤销。保险丝时间内跑通透明 TUN、域名、显式代理三条检查，再 `sudo ... confirm`。
+4. <strong>故障演练：</strong>用 `network_check.py run --failure-drill` 那一次取证，停核心后确认路由已回到物理网卡、外网全部失败，再恢复。没演练就不能说 kill switch 成功。节点是域名、核心重启后连不上节点的，把核心的 `proxy-server-nameserver` 填进 `BOOTSTRAP_DNS` 重新加载。
+5. <strong>开机加载（C 档）：</strong>`sudo ... persist` 装 LaunchDaemon，只加载已确认的那一版规则。
+6. <strong>日常：</strong>`sudo ... status` 看命中计数、网卡覆盖和 DNS 路径；换节点、换网卡（出现“不在规则里”的提示）后重新 `apply` 和 `confirm`。
+   - <strong>系统 DNS 必须手动设成公网 IPv4（2026-11-02 真机验收 R3）：</strong>macOS 不会把发往局域网的 DNS 劫持进 TUN。网络服务的 DNS 是“自动”时，换网后会用新网络 DHCP 下发的 DNS，常见是路由器地址，查询走物理网卡被 PF 丢掉，表现是 IP 能通、域名解析失败（curl exit 6）。`bash guardian-pf-killswitch.sh dns` 只读列出每个网络服务是手动还是自动、当前 DNS 走哪张网卡。改法（B 档）：每个网络服务 `sudo networksetup -setdnsservers "<服务名>" 1.1.1.1`，恢复自动用 `empty`。不要把系统 DNS 放进 `LAN_NET`：能解析，但查询绕过代理；也不要和 `BOOTSTRAP_DNS` 用同一个地址，否则核心停掉后查询能直接发出去。
+   - <strong>拦了什么看 `blocked`：</strong>`sudo bash guardian-pf-killswitch.sh blocked 60` 抓 60 秒被拦的包，按网卡、目的地类别（局域网、公网、组播等）和端口汇总，不输出 IP。正常使用时组播、链路本地、IPv6 被拦一般无害；出现公网 TCP/443、UDP/STUN 说明有流量没进 TUN，出现公网 UDP/53 多半是核心自己的上游 DNS 被拦。
+7. <strong>回滚：</strong>`sudo ... rollback` 撤销运行中的规则；`sudo ... uninstall` 连开机项和生成的文件一起删。脚本不在时用 `sudo pfctl -a com.apple/claude-guardian -F rules`。规则只拦网络，本机终端随时能回滚。
+
+<strong>验证状态：</strong>脚本只做过离线测试（规则生成和输入校验），<strong>还没有在真机 Mac 上验证</strong>，真机测试单见仓库 `docs/mac-pf-killswitch-test.md`。验证结果出来之前，Agent 要把这一点告诉用户。
 
 ## Windows
 
@@ -72,6 +77,8 @@ Mac 上不建议自己写 PF 规则：Apple 的技术说明不建议把 PF 当�
 2. <strong>TUN：</strong>开启 TUN 需要管理员权限，由用户确认系统弹窗。说明影响：整机流量被接管，局域网、VPN、DNS 可能受影响。
 3. <strong>网卡 IPv6：</strong>默认关闭，和 TUN 放在同一张计划里批准（B 档），步骤见 [Windows 网卡 IPv6](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#windows-adapter-ipv6-hint)；节点用 IPv4 地址。
 4. 验证出口、WebRTC、DNS 的方法同 Mac。
+
+<strong>完整实战按需读：</strong>[S10](S10-Windows-部署经验与桌面开关复盘)保留了全部十一节和晚间事故复盘：远程接入看[第一节](S10-Windows-部署经验与桌面开关复盘#windows-ssh)，PowerShell 编码与脚本传输看[第五节](S10-Windows-部署经验与桌面开关复盘#powershell-tools)，配置与会话看[第八节](S10-Windows-部署经验与桌面开关复盘#verge-runtime)，防火墙与 DNS、接口重建看[第九节](S10-Windows-部署经验与桌面开关复盘#tun-firewall-lifecycle)。远程演练可能切断 SSH，独立任务与恢复方法见[第三节](S10-Windows-部署经验与桌面开关复盘#windows-firewall)；后台演练任务和桌面 GUI 的运行身份不能混用。
 
 ### Windows 的防火墙：系统自带
 
@@ -98,7 +105,7 @@ Mac 上不建议自己写 PF 规则：Apple 的技术说明不建议把 PF 当�
 6. <strong>回滚：</strong>`Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Allow`，再 `Get-NetFirewallRule -DisplayName "guardian-*" | Remove-NetFirewallRule`；必要时 `netsh advfirewall import "<备份路径>\fw-backup.wfw"` 还原整体。
 7. <strong>更新后复查：</strong>换节点、改端口、更新客户端后，节点 IP 和核心路径可能变，规则要同步更新，否则会断网。
 
-第 1 到 4 步在一台 Windows（10.0.26200，Clash Verge Rev 2.5.2，Issue #13）上跑过，备份、保险丝、加规则、切换和回滚都正常，碰到的 `::1` 被拒和切换后超时已补进上面和下面的诊断；第 5 步故障演练还没在真机上跑通。Windows 版本差异大，Agent 首次使用前先在 `-WhatIf` 或只读命令里确认参数和别名。
+第 1 到 4 步在一台 Windows（10.0.26200，Clash Verge Rev 2.5.2，Issue #13）上跑过，备份、保险丝、加规则、切换和回滚都正常，碰到的 `::1` 被拒和切换后超时已补进上面和下面的诊断；该 Issue 的第 5 步故障演练还没在真机上跑通。后续 [S10](S10-Windows-部署经验与桌面开关复盘)报告了 Win10/Win11 样本的故障阻断结果及新的断网事故；这些是原作者历史实测报告，本次入库未独立复验，浏览器、严格路由和生命周期待办仍按各机器原记录保留。Windows 版本差异大，Agent 首次使用前先在 `-WhatIf` 或只读命令里确认参数和别名。
 
 <a id="windows-fw-layered-diagnosis"></a>
 ### 切换后不通：分层诊断
@@ -149,5 +156,5 @@ Agent 的执行工具返回 `blocked by policy` 之类的拒绝，是<strong>宿
 - 不在没有备份、没有保险丝、没有第二个入口时切换默认出站为阻止。
 - 不在组织管理的设备上改防火墙；不绕过策略。
 - 不假定回环、局域网、系统进程默认放行；不把“规则配置完成”说成“kill switch 成功”。
-- 不自动安装 LuLu、不自动批准系统扩展、不替用户点系统授权弹窗。
+- 不自动批准系统扩展、不替用户点系统授权弹窗；Mac 的 PF 规则不写进 `/etc/pf.conf`。
 - 不索取订阅链接、节点密码、UUID，不把它们写进规则说明或报告。
