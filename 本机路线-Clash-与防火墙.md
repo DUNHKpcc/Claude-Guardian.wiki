@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `d8cc931`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `29f1bf9`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
@@ -20,6 +20,7 @@
 5. <strong>Agent 就在这台电脑上时：</strong>开 TUN、切默认出站为阻止、故障演练都会切断 Agent 自己调用模型的连接，先按 [Agent 和被改的网络在同一台机器上](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-on-target.md) 查清 Agent 链路，会一直断开的步骤交给用户在终端执行。
 6. <strong>必须做故障演练：</strong>防火墙装好后，停掉代理核心，确认外网全部失败（没有直连），再启动代理确认恢复。没演练就不能说 kill switch 成功，只能说"规则已配置，未验证"。
 7. <strong>保留回滚路径：</strong>动手前导出现有规则，备好撤销命令；有第二个会话或另一台设备可以操作，不要只有一个入口。本机可用的人工终端和离线恢复属于恢复入口，不因此要求安装远程管理工具。
+8. <strong>正常关闭前先清进程：</strong>退出 Desktop／关闭 Claude 标签页后仍可能有后台监听；保持代理和防直连规则，按[安全退出顺序](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md#safe-shutdown)核实并清理残留、复查无自动重启，再停代理，最后恢复原防火墙配置。未查清不得交接“现在可以关闭”；故障演练和紧急回滚沿用原恢复方案。
 
 <a id="delivery-scope"></a>
 ## 替别人交付：先说范围，按验收单交
@@ -29,14 +30,80 @@
 1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 PF 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；没有 Windows 写入引擎、常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
 2. <strong>断线保护不用另写程序：</strong>默认出站阻止和 `guardian-*` 规则是系统防火墙的持久配置，但配置保留不等于保护已验证：现有宽放行、未启用的配置文件、TUN 重建后的接口变化都要核对（[S10 第三节](S10-Windows-部署经验与桌面开关复盘#windows-firewall)、[第九节](S10-Windows-部署经验与桌面开关复盘#tun-firewall-lifecycle)）。TUN 恢复交给客户端的服务模式和开机自启；验收须证明恢复之前只断网、不直连。客户端没有受支持的自启入口就告诉客户，不自建服务（[修复后的复验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)）。
 3. <strong>验收单，每项报通过／未通过／未做：</strong>
-   1. <strong>一次取证：</strong>TUN 开着、Claude Desktop 运行时跑一次 `network_check.py run --failure-drill`，交给 `egress_verifier.py` 判定（[整机统一出口](整机统一出口-只走-IPv4)）。出口、DNS、IPv6、UDP（STUN 映射和 TCP 出口一致，见 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)）、停核心演练都在这一次里，不分开重测。
+   1. <strong>一次取证：</strong>TUN 开着、Claude Desktop 运行时跑一次 `network_check.py run --failure-drill`，交给 `egress_verifier.py` 判定（[整机统一出口](整机统一出口-只走-IPv4)）。出口、DNS、IPv6、UDP（STUN 映射和 TCP 出口一致，见 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)）、停核心演练都在这一次里，同一阶段不分开重测；重启、睡眠、换网等不同场景仍须分别取证。
    2. <strong>防火墙读回：</strong>三个配置文件都启用且默认出站都是 Block，`guardian-*` 规则齐全，并核对其他 Allow 规则是否仍放过直连。上不了网时才用分层诊断。
    3. <strong>重启演练：</strong>重启后、客户端起来之前外网不通；自启、TUN 恢复后正常；默认出站仍是 Block。客户本人在场的本机按 B 档，远程按 C 档（重启后可能连不回来）。
    4. <strong>浏览器验收：</strong>客户本人在实际用的浏览器打开 https://ip.net.coffee/claude/，除语言外全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
    5. <strong>若另行交付桌面开关：</strong>按客户的实际入口验收“双击 → UAC → 三档状态读回 → 联网/阻断行为”，不能用 SSH、SYSTEM 任务或手输带 Bypass 的调试命令代替。完整事故复盘和快捷方式配方见 [S10 晚间复盘](S10-Windows-部署经验与桌面开关复盘#desktop-launcher)，不要求所有交付都开发开关。
-   6. <strong>前四项及实际交付的开关都过，客户本人登录 Claude。</strong>
+   6. <strong>完成[突发场景验收](#incident-acceptance)的适用项目，前四项及实际交付的开关都过，客户本人登录 Claude。</strong>
 4. <strong>超出 Skill 的自动化先报工作量：</strong>一键脚本、自写执行器、常驻守护这类，先说要额外开发什么、大概多久，客户同意再做；能按第 1 到 7 步手动做完的先手动交付。
 5. <strong>每过一项就告诉客户：</strong>某一步重试一次仍失败，先回到安全状态（保险丝还在，或默认出站已恢复为允许），再说清卡在哪一项、下一步谁做。没全过就报哪几项过了、哪几项没过。
+
+<a id="incident-acceptance"></a>
+## 突发场景：分平台处理与 Agent 验收提示词（2026-11-09）
+
+完成首次网络部署后，Agent 必须按下表为当前目标机逐项建立验收结果；日常开机、唤醒、断网重连和已覆盖接口间换网，交给已配置并验证的系统防护与客户端恢复，不要求再次调用 Skill。项目已有验收状态供选型参考，不能代填另一台设备的结果。此节是持续使用的部署指引，不保存个人设备验收报告。
+
+### 平台机制与检查重点
+
+| 平台 | 防护如何保留 | 当前实现与检查重点 |
+| --- | --- | --- |
+| Windows | Windows 防火墙的 PersistentStore 是系统持久策略；正常关机、重启、睡眠不会删除已保存的规则，不依赖 Clash GUI 常驻或登录后重新写规则 | 核对 ActiveStore 实际生效策略、Domain/Private/Public 三档启用及默认出站 Block、其他 Allow 规则、规则的程序路径和接口条件。换网可能改变网络配置文件，TUN 重建可能改变接口；检查这些条件而不是每次重装防火墙。代理恢复由客户端服务模式／自启负责 |
+| Mac | 当前 PF 内核规则与磁盘上的已确认规则分开；`persist` 安装 LaunchDaemon，开机重新加载已确认规则 | 检查 PF 启用、主 anchor 挂载、本 anchor 规则和物理网卡覆盖。当前脚本没有联网前加载的强制顺序、换网监控或新网卡自动补规则；需要按实际触发过程验证 |
+| Linux VM／VPS | 使用相应路线的 nftables 持久化与启动单元，不套用 Mac 或 Windows 步骤 | 核对实际 unit 的启用状态、加载顺序、运行规则；仅装了 Linux 进阶组件时才检查 refresh.timer 与 core 看门狗。客机、宿主、远端分别记录，不能用宿主结果代替客机 |
+
+Windows 的策略存储和生效配置文件见 [Microsoft New-NetFirewallRule：PolicyStore / Profile](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule?view=windowsserver2025-ps)。PF 与 nftables 控制的是允许路径／节点地址，代理服务端的最终出口变化仍须单独比较预期 IP。
+
+### 场景与通过条件
+
+每行均记录“触发前正常 → 变化或故障期间 → 恢复后”，使用实际新连接。故障期间检查物理出口是否出现非批准的公网直连；恢复后检查是否回到同一预期 IPv4。DNS、IPv6、UDP 和浏览器 WebRTC 分别记录。只在恢复后测一次不能证明切换期间没有泄漏；没有覆盖的时间段明确标缺证。
+
+| 场景 | 触发与平台重点 | 通过条件／后续处理 |
+| --- | --- | --- |
+| 核心崩溃／TUN 消失 | 经批准停止精确核心进程，保留防火墙；核实核心确已退出、TUN／路由实际变化 | 普通应用 TCP、DNS、UDP 无非批准直连；恢复核心后回到预期出口。不能用原本没网或代理端口关闭代证阻断 |
+| 节点不可达 | 使用批准的可恢复方式让当前节点不可用，保持本地网络正常；核对代理组是否自动切换 | 不转 DIRECT、不切到未经批准的出口；恢复原节点后出口一致 |
+| 重启 | 保存工作、准备独立恢复后真实重启；核对启动时间，观察客户端未启动和启动后两阶段 | Windows 持久规则仍在且 ActiveStore 生效；Mac 检查本次启动加载；Linux 检查加载 unit。代理未恢复时无直连，恢复后出口一致；登录后取样不能代表登录前全部时间 |
+| 关机后开机／断电恢复 | 正常关机再开机单独记录；Windows 快速启动与“重启”的实际路径分别注明。禁止为验收直接拔电或强制断电 | 同重启检查。实际断电事故后先查策略、服务和出口；正常关机测试只证明该路径，突然断电未发生则记未做，不冒充已测 |
+| 睡眠唤醒 | 按设备实际睡眠方式触发，唤醒后检查规则和 TUN 恢复 | 唤醒恢复过程中无非批准直连，恢复后出口一致；没有睡眠能力的远端注明不适用 |
+| Wi-Fi／热点／有线换网 | 在现有授权网络间切换；Windows 检查网络配置文件与接口条件，Mac 检查网卡覆盖和 DHCP DNS，Linux 检查路由与接口规则 | 切换期间防直连仍有效，恢复后 DNS、UDP、IPv6、WebRTC 和出口符合基线 |
+| 新增网卡／TUN 接口重建 | 新接口接入前核对规则覆盖；Mac 未覆盖时先在隔离条件下更新规则再允许承载业务；Windows 检查实际 Profile 与 InterfaceAlias 等条件 | 新接口上普通流量仍受约束；只看到规则存在但接口未匹配记失败。没有相应硬件记未做 |
+| 节点域名／节点地址更新 | 确认新地址来源；Mac 重新 `apply → confirm`，Linux 按已安装的刷新组件检查，Windows 核对地址过滤条件 | 节点能恢复、其他地址仍受阻断；核心引导 DNS 与系统 DNS 例外分别核对 |
+| 订阅／客户端更新、出口漂移 | 实际更新后读回持久配置和运行配置；比较原预期出口与当前样本 | 原规则和程序路径仍匹配、出口未擅自改变。漂移时暂停相关使用并排查，不靠切节点反复试；防火墙本身不监视最终出口 IP |
+| Agent／SSH 中断 | 演练前确认 Agent 自己的链路及不依赖该会话的恢复方式 | 恢复任务或本机人工恢复可执行；重连后读取结果。SSH 断开本身不是阻断通过证据 |
+
+正常关机不要求撤销长期防火墙规则。只有明确停用保护／回滚时，才按[安全退出顺序](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md#safe-shutdown)清理相关进程后撤销对应规则。保险丝回滚是恢复访问的措施，不能算故障防直连持续有效。
+
+### 可直接交给目标机 Agent 的提示词
+
+```text
+按 Claude Guardian 的“突发场景：分平台处理与 Agent 验收提示词”检查这台目标机。
+目标是一次部署和验收，日常自动恢复，持续异常才再次调用 Skill。
+先确认系统、客户端、当前预期出口、TUN、持久防火墙、管理链路和恢复入口；已有信息直接读取。
+优先配置客户端支持的服务模式、开机自启和断线重连，保持原指定节点；复用系统持久防火墙和已安装的恢复组件。
+Windows 核对持久策略与客户端服务；Mac 按现有 apply → confirm → persist 流程配置并验证开机加载；Linux 复用已安装的启动单元、刷新任务与看门狗。
+首次部署按档位批准具体系统改动，说明自启／恢复组件、影响和撤销方法；本提示词不是设备操作授权。
+日常恢复在本机执行，不依赖 Agent、模型或 SSH 会话在线；不要默认另写执行器、安装新守护服务或定时调用 Skill。
+只有现有机制确有缺口时才提出最小补充方案，说明用途、工作量和维护成本，获准后实施；尚未部署的检查、告警或恢复能力标未配置。
+按场景表列出本机适用项目，每项写触发方法、平台检查点、通过条件、恢复方式和授权档位。
+Windows 检查 PersistentStore 与 ActiveStore、三种 Profile 及规则条件；不要把重启说成规则丢失。
+Mac 检查 PF 开机加载与网卡覆盖；Linux 检查实际安装的 nftables 和启动／自愈组件。
+在目标机使用随包 network_check.py 和 egress_verifier.py，先补齐缺失依赖，不另写替代验收器。
+以正常基线、变化／故障期间、恢复后三阶段取证，出口与事先记录的预期值比较。
+保留已批准的网络例外；单次超时、SSH 失联、规则存在都不能单独判定无直连。
+首次交付覆盖全部适用场景，验证过程中不靠 Agent 临时修复来冒充自动恢复；分别记录自动恢复、人工恢复和未恢复。
+日常事件已自动恢复且配置未变时，不要求用户重跑 Skill 或整套验收；持续失败、发现出口漂移、新接口未覆盖或关键配置／版本变化时，再调用 Skill 只处理受影响项。同一阶段证据可复用，不能跨场景代填。
+已有恢复机制只按明确的次数／时间上限重试原配置；失败保持防直连并用现有通知能力提示，交付时写清通知入口；没有通知能力就如实说明。禁止自动转 DIRECT、切换未经批准的出口、关闭防火墙或扩大白名单。
+Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补规则；需要调整的场景保留人工处理，不能仅凭事后检查宣称全程保护。最终出口漂移也不能靠防火墙本身发现。
+交付只需说明哪些场景已自动恢复、哪些仍需人工、失败时看哪里，以及离线恢复入口；私人配置与诊断摘要留在目标机。
+沿用已有授权；B 档计划批准一次，可能断开唯一控制通道等 C 档步骤当场确认。先准备独立恢复，再触发中断。
+重启、换网、睡眠等需要用户配合时一次列清；不自行拔电，不安装额外常驻服务或扩大白名单。
+每项输出：场景、平台、触发情况、故障期阻断、恢复后出口一致性、DNS/IPv6/UDP/WebRTC、恢复结果、通过/失败/未做/不适用及原因。
+私有证据经同意保存在目标机，每次使用新文件名；公开汇报只用别名和结论，不写真实 IP 或凭据。
+恢复后按浏览器验收指引由用户完成实际浏览器检查；接触 Claude 仍遵守原门禁。
+只有实际完成并通过的重启、睡眠唤醒、换网才填入 lifecycle_checked；跳过项不填，失败先处理再复验。
+```
+
+常用取证顺序见[整机出口](整机统一出口-只走-IPv4)：`network_check.py run --target-ref <别名> --evidence-output <新的私有文件>`，故障演练加 `--failure-drill`，实际代理端口按目标机填写；补齐配置与浏览器观察后交给 `egress_verifier.py`。它是证据判定器，不会自动触发全部场景；`established` 与生命周期 `persistence` 分别报告。完整场景结果另列，不能把三项 `lifecycle_checked` 当成整张表的自动验收。
 
 ## Mac
 
@@ -52,7 +119,9 @@
 6. <strong>只读盘点：</strong>需要看现有 Clash 配置和控制器时，用只读盘点（`inventory_cli.py`），不读订阅正文、控制器密钥或个人配置哈希。
 7. <strong>需要异机协助时：</strong>按[本机高级扩展的 Mac 步骤](本机高级扩展-异机远程协助#mac-access)接入和准备恢复；目标机已有 Agent 时直接在本机做，不把远程接入变成前置。
 
-### Mac 的防火墙：PF 脚本（未在真机验证）
+### Mac 的防火墙：PF 脚本（已验收）
+
+<strong>当前状态（2026-11-09）：Mac PF 已验收。</strong>范围包括故障阻断、保险丝、开机加载、重启、换网、新网卡、睡眠恢复、DNS／UDP、浏览器／WebRTC 和回滚。此日期记录验收状态更新，未新增自动测量数据。
 
 <strong>为什么不用 LuLu（Issue #17 实测）：</strong>LuLu 按“哪个进程发起连接”过滤，判断发生在路由之前，分不出流量是进 TUN 还是直连。只给代理核心放行时，正常经 TUN 的连接（比如 curl 连 1.1.1.1）照样被按 curl 进程拦掉；反过来给每个应用都放行，TUN 一掉它们又能直连。所以 LuLu 做不了“走 TUN 放行、直连拦截”。已经装了 LuLu 的，用 PF 前把它的默认拒绝关掉（切回放行或退出），否则会和 PF 叠加，把 TUN 流量拦掉。
 
@@ -70,7 +139,9 @@
    - <strong>拦了什么看 `blocked`：</strong>`sudo bash guardian-pf-killswitch.sh blocked 60` 抓 60 秒被拦的包，按网卡、目的地类别（局域网、公网、组播等）和端口汇总，不输出 IP。正常使用时组播、链路本地、IPv6 被拦一般无害；出现公网 TCP/443、UDP/STUN 说明有流量没进 TUN，出现公网 UDP/53 多半是核心自己的上游 DNS 被拦。
 7. <strong>回滚：</strong>`sudo ... rollback` 撤销运行中的规则；`sudo ... uninstall` 连开机项和生成的文件一起删。脚本不在时用 `sudo pfctl -a com.apple/claude-guardian -F rules`。规则只拦网络，本机终端随时能回滚。
 
-<strong>验证状态：</strong>脚本只做过离线测试（规则生成和输入校验），<strong>还没有在真机 Mac 上验证</strong>，真机测试单见仓库 `docs/mac-pf-killswitch-test.md`。验证结果出来之前，Agent 要把这一点告诉用户。
+<strong>验证状态（2026-11-07 更新）：</strong>[Issue #25](https://github.com/DUNHKpcc/Claude-Guardian/issues/25) 报告了 2026-11-05 的真机通过样本：macOS 26.6.2、系统 bash 3.2（C locale）、Clash Verge Rev 2.5.10、VLESS+REALITY 域名节点。报告覆盖 render → apply（180 秒保险丝）→ 三条联网检查 → confirm → 停核心后无直连 → persist；`egress_verifier` 为 `established`，8 层全部 pass，advisory 仅 OS_IPV6 未全局禁用。
+
+<strong>版本说明（2026-11-09）：</strong>Issue #25 现场修正版的 5 处 `${var}` 变量边界修复已合入随包脚本。回归测试运行实际脚本，覆盖配置缺失、跳过 IPv6 节点及 DNS 自动／手动／TUN 路径提示；本机 Bash 3.2 在 UTF-8 locale 下复现旧代码的 `unbound variable`，C locale 未复现，与报告的 locale 描述有差异。修复后两种 locale 均通过。本次没有重新加载本机 PF，项目已验收状态保持不变；新目标机按实际环境核对，操作、故障演练与恢复沿用本节步骤。
 
 ## Windows
 
