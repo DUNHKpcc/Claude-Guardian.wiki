@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `29f1bf9`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/local-firewall-prompts.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/local-firewall-prompts.md) 自动生成（提交 `ec53265`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 本机路线：Clash 与防火墙（Agent 提示词）
 
@@ -25,16 +25,16 @@
 <a id="delivery-scope"></a>
 ## 替别人交付：先说范围，按验收单交
 
-替客户、同事、家人做本机路线（Mac 和 Windows 都适用）时按下面做。起因（2026-10-30 反馈）：有人给客户做 Windows 时另写防火墙执行器和恢复程序，执行器反复出错，一天一夜没交付。
+替客户、同事、家人交付 Mac／Windows 本机路线时，按以下范围和验收单执行。
 
-1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 PF 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；没有 Windows 写入引擎、常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
+1. <strong>开工前说清 Skill 给什么：</strong>本机路线是提示词引导（Windows 按本文第 1 到 7 步，Mac 按 PF 一节），检测和判定用 `network_check.py run` 和 `egress_verifier.py`；首次部署没有 Windows 规则生成引擎；已部署防护可用[统一开关与桌面界面](统一防直连开关-Guardian-Switch)。没有新增常驻程序或自动恢复服务。客户要“一键全自动”时当场说。
 2. <strong>断线保护不用另写程序：</strong>默认出站阻止和 `guardian-*` 规则是系统防火墙的持久配置，但配置保留不等于保护已验证：现有宽放行、未启用的配置文件、TUN 重建后的接口变化都要核对（[S10 第三节](S10-Windows-部署经验与桌面开关复盘#windows-firewall)、[第九节](S10-Windows-部署经验与桌面开关复盘#tun-firewall-lifecycle)）。TUN 恢复交给客户端的服务模式和开机自启；验收须证明恢复之前只断网、不直连。客户端没有受支持的自启入口就告诉客户，不自建服务（[修复后的复验](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#post-repair-stability)）。
 3. <strong>验收单，每项报通过／未通过／未做：</strong>
    1. <strong>一次取证：</strong>TUN 开着、Claude Desktop 运行时跑一次 `network_check.py run --failure-drill`，交给 `egress_verifier.py` 判定（[整机统一出口](整机统一出口-只走-IPv4)）。出口、DNS、IPv6、UDP（STUN 映射和 TCP 出口一致，见 [WebRTC 堵法](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block)）、停核心演练都在这一次里，同一阶段不分开重测；重启、睡眠、换网等不同场景仍须分别取证。
    2. <strong>防火墙读回：</strong>三个配置文件都启用且默认出站都是 Block，`guardian-*` 规则齐全，并核对其他 Allow 规则是否仍放过直连。上不了网时才用分层诊断。
    3. <strong>重启演练：</strong>重启后、客户端起来之前外网不通；自启、TUN 恢复后正常；默认出站仍是 Block。客户本人在场的本机按 B 档，远程按 C 档（重启后可能连不回来）。
    4. <strong>浏览器验收：</strong>客户本人在实际用的浏览器打开 https://ip.net.coffee/claude/，除语言外全绿（[做法](整机统一出口-只走-IPv4#browser-acceptance)）。
-   5. <strong>若另行交付桌面开关：</strong>按客户的实际入口验收“双击 → UAC → 三档状态读回 → 联网/阻断行为”，不能用 SSH、SYSTEM 任务或手输带 Bypass 的调试命令代替。完整事故复盘和快捷方式配方见 [S10 晚间复盘](S10-Windows-部署经验与桌面开关复盘#desktop-launcher)，不要求所有交付都开发开关。
+   5. <strong>若交付[统一桌面开关](统一防直连开关-Guardian-Switch)：</strong>按客户的实际入口验收“双击 → UAC → 三档状态读回 → 联网/阻断行为”，不能用 SSH、SYSTEM 任务或手输带 Bypass 的调试命令代替。快捷方式配方见 [S10 晚间复盘](S10-Windows-部署经验与桌面开关复盘#desktop-launcher)，不要求所有交付都开发开关。
    6. <strong>完成[突发场景验收](#incident-acceptance)的适用项目，前四项及实际交付的开关都过，客户本人登录 Claude。</strong>
 4. <strong>超出 Skill 的自动化先报工作量：</strong>一键脚本、自写执行器、常驻守护这类，先说要额外开发什么、大概多久，客户同意再做；能按第 1 到 7 步手动做完的先手动交付。
 5. <strong>每过一项就告诉客户：</strong>某一步重试一次仍失败，先回到安全状态（保险丝还在，或默认出站已恢复为允许），再说清卡在哪一项、下一步谁做。没全过就报哪几项过了、哪几项没过。
@@ -42,7 +42,7 @@
 <a id="incident-acceptance"></a>
 ## 突发场景：分平台处理与 Agent 验收提示词（2026-11-09）
 
-完成首次网络部署后，Agent 必须按下表为当前目标机逐项建立验收结果；日常开机、唤醒、断网重连和已覆盖接口间换网，交给已配置并验证的系统防护与客户端恢复，不要求再次调用 Skill。项目已有验收状态供选型参考，不能代填另一台设备的结果。此节是持续使用的部署指引，不保存个人设备验收报告。
+完成首次网络部署后，Agent 必须按下表为当前目标机逐项建立验收结果；日常开机、唤醒、断网重连和已覆盖接口间换网，交给已配置并验证的系统防护与客户端恢复，不要求再次调用 Skill。
 
 ### 平台机制与检查重点
 
@@ -121,9 +121,9 @@ Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补�
 
 ### Mac 的防火墙：PF 脚本（已验收）
 
-<strong>当前状态（2026-11-09）：Mac PF 已验收。</strong>范围包括故障阻断、保险丝、开机加载、重启、换网、新网卡、睡眠恢复、DNS／UDP、浏览器／WebRTC 和回滚。此日期记录验收状态更新，未新增自动测量数据。
+<strong>验收记录（2026-11-09）：Mac PF 已验收。</strong>范围包括故障阻断、保险丝、开机加载、重启、换网、新网卡、睡眠恢复、DNS／UDP、浏览器／WebRTC 和回滚；日期为状态更新，非新增测量。新目标机仍须按下列步骤核验。
 
-<strong>为什么不用 LuLu（Issue #17 实测）：</strong>LuLu 按“哪个进程发起连接”过滤，判断发生在路由之前，分不出流量是进 TUN 还是直连。只给代理核心放行时，正常经 TUN 的连接（比如 curl 连 1.1.1.1）照样被按 curl 进程拦掉；反过来给每个应用都放行，TUN 一掉它们又能直连。所以 LuLu 做不了“走 TUN 放行、直连拦截”。已经装了 LuLu 的，用 PF 前把它的默认拒绝关掉（切回放行或退出），否则会和 PF 叠加，把 TUN 流量拦掉。
+<strong>为什么不用 LuLu：</strong>LuLu 按“哪个进程发起连接”过滤，判断发生在路由之前，分不出流量是进 TUN 还是直连。只给代理核心放行时，正常经 TUN 的连接（比如 curl 连 1.1.1.1）照样被按 curl 进程拦掉；反过来给每个应用都放行，TUN 一掉它们又能直连。所以 LuLu 做不了“走 TUN 放行、直连拦截”。已经装了 LuLu 的，用 PF 前把它的默认拒绝关掉（切回放行或退出），否则会和 PF 叠加，把 TUN 流量拦掉。
 
 <strong>PF 怎么拦：</strong>按网卡，不按进程。物理网卡（Wi-Fi、有线、雷雳网桥等）只放行发往节点真实 IP 和端口的连接，加 DHCP，可选核心解析节点用的 DNS（`BOOTSTRAP_DNS`）和局域网例外（`LAN_NET`）；其余出站一律丢弃。TUN（utun）和回环不受影响。核心或 TUN 停掉后，应用流量落到物理网卡，被拦，不会直连。规则放在 `com.apple/claude-guardian` 子 anchor 里，不改 `/etc/pf.conf`；Apple 的 TN3165 说 PF 不是稳定接口，所以系统大版本更新后要重做故障演练（ADR-054）。
 
@@ -135,13 +135,13 @@ Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补�
 4. <strong>故障演练：</strong>用 `network_check.py run --failure-drill` 那一次取证，停核心后确认路由已回到物理网卡、外网全部失败，再恢复。没演练就不能说 kill switch 成功。节点是域名、核心重启后连不上节点的，把核心的 `proxy-server-nameserver` 填进 `BOOTSTRAP_DNS` 重新加载。
 5. <strong>开机加载（C 档）：</strong>`sudo ... persist` 装 LaunchDaemon，只加载已确认的那一版规则。
 6. <strong>日常：</strong>`sudo ... status` 看命中计数、网卡覆盖和 DNS 路径；换节点、换网卡（出现“不在规则里”的提示）后重新 `apply` 和 `confirm`。
-   - <strong>系统 DNS 必须手动设成公网 IPv4（2026-11-02 真机验收 R3）：</strong>macOS 不会把发往局域网的 DNS 劫持进 TUN。网络服务的 DNS 是“自动”时，换网后会用新网络 DHCP 下发的 DNS，常见是路由器地址，查询走物理网卡被 PF 丢掉，表现是 IP 能通、域名解析失败（curl exit 6）。`bash guardian-pf-killswitch.sh dns` 只读列出每个网络服务是手动还是自动、当前 DNS 走哪张网卡。改法（B 档）：每个网络服务 `sudo networksetup -setdnsservers "<服务名>" 1.1.1.1`，恢复自动用 `empty`。不要把系统 DNS 放进 `LAN_NET`：能解析，但查询绕过代理；也不要和 `BOOTSTRAP_DNS` 用同一个地址，否则核心停掉后查询能直接发出去。
+   - <strong>系统 DNS 必须手动设成公网 IPv4：</strong>macOS 不会把发往局域网的 DNS 劫持进 TUN。网络服务的 DNS 是“自动”时，换网后会用新网络 DHCP 下发的 DNS，常见是路由器地址，查询走物理网卡被 PF 丢掉，表现是 IP 能通、域名解析失败（curl exit 6）。`bash guardian-pf-killswitch.sh dns` 只读列出每个网络服务是手动还是自动、当前 DNS 走哪张网卡。改法（B 档）：每个网络服务 `sudo networksetup -setdnsservers "<服务名>" 1.1.1.1`，恢复自动用 `empty`。不要把系统 DNS 放进 `LAN_NET`：能解析，但查询绕过代理；也不要和 `BOOTSTRAP_DNS` 用同一个地址，否则核心停掉后查询能直接发出去。
    - <strong>拦了什么看 `blocked`：</strong>`sudo bash guardian-pf-killswitch.sh blocked 60` 抓 60 秒被拦的包，按网卡、目的地类别（局域网、公网、组播等）和端口汇总，不输出 IP。正常使用时组播、链路本地、IPv6 被拦一般无害；出现公网 TCP/443、UDP/STUN 说明有流量没进 TUN，出现公网 UDP/53 多半是核心自己的上游 DNS 被拦。
 7. <strong>回滚：</strong>`sudo ... rollback` 撤销运行中的规则；`sudo ... uninstall` 连开机项和生成的文件一起删。脚本不在时用 `sudo pfctl -a com.apple/claude-guardian -F rules`。规则只拦网络，本机终端随时能回滚。
 
-<strong>验证状态（2026-11-07 更新）：</strong>[Issue #25](https://github.com/DUNHKpcc/Claude-Guardian/issues/25) 报告了 2026-11-05 的真机通过样本：macOS 26.6.2、系统 bash 3.2（C locale）、Clash Verge Rev 2.5.10、VLESS+REALITY 域名节点。报告覆盖 render → apply（180 秒保险丝）→ 三条联网检查 → confirm → 停核心后无直连 → persist；`egress_verifier` 为 `established`，8 层全部 pass，advisory 仅 OS_IPV6 未全局禁用。
+<strong>真机样本（2026-11-05）：</strong>macOS 26.6.2、bash 3.2、Clash Verge Rev 2.5.10、VLESS+REALITY 域名节点，使用现场修正版完成加载、联网检查、确认、停核心无直连及开机持久化；`egress_verifier` 为 `established`，8 层 pass，OS_IPV6 为 advisory。
 
-<strong>版本说明（2026-11-09）：</strong>Issue #25 现场修正版的 5 处 `${var}` 变量边界修复已合入随包脚本。回归测试运行实际脚本，覆盖配置缺失、跳过 IPv6 节点及 DNS 自动／手动／TUN 路径提示；本机 Bash 3.2 在 UTF-8 locale 下复现旧代码的 `unbound variable`，C locale 未复现，与报告的 locale 描述有差异。修复后两种 locale 均通过。本次没有重新加载本机 PF，项目已验收状态保持不变；新目标机按实际环境核对，操作、故障演练与恢复沿用本节步骤。
+<strong>脚本验证（2026-11-09）：</strong>现场变量边界修复已合入；Bash 3.2 的 UTF-8／C locale 回归均通过，未重新加载 PF。版本与证据差异见 ADR-063，不能据此扩大真机覆盖范围。
 
 ## Windows
 
@@ -155,6 +155,8 @@ Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补�
 <strong>本机实战按需读：</strong>从 [S10 第二节](S10-Windows-部署经验与桌面开关复盘#windows-baseline)的检查基线开始；PowerShell 编码看[第五节](S10-Windows-部署经验与桌面开关复盘#powershell-tools)，配置加载与 GUI 会话看[第八节](S10-Windows-部署经验与桌面开关复盘#verge-runtime)，防火墙与 DNS、接口重建看[第九节](S10-Windows-部署经验与桌面开关复盘#tun-firewall-lifecycle)。S10 完整正文保留，远程接入、跨机传文件和远程故障演练统一从[本机高级扩展](本机高级扩展-异机远程协助)进入，不沿原案例顺序要求本机用户先搭远程通道。
 
 ### Windows 的防火墙：系统自带
+
+<strong>整机方案的用户代价必须先说明：</strong>代理停用时其他软件也可能断网；国内网站可能转走代理并增加流量／延迟／费用，局域网、打印、虚拟机／Cowork、其他 VPN 和远程访问须先核对例外。例外会放宽防直连约束。首次部署后使用 [Switch 整机出口模式](统一防直连开关-Guardian-Switch#windows-整机出口模式代价与首次交付)审计完整允许规则集合；普通 Claude 版本目录变化无需重绑应用路径，网络规则变化仍须复核。
 
 <strong>先决条件：</strong>用管理员 PowerShell；电脑不是组织管理（组策略或 MDM 管理的防火墙，停下，不由用户决定）；TUN 已跑通并确认出口；<strong>节点真实 IP 和端口</strong>已知（从 profile 里读，域名解析成真实 IP 时要排除 Fake-IP 的 198.18.0.0/15）。
 
@@ -172,14 +174,14 @@ Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补�
    - TUN 网卡：`New-NetFirewallRule -DisplayName "guardian-allow-tun" -Direction Outbound -InterfaceAlias "<TUN 网卡别名>" -Action Allow`（别名用 `Get-NetAdapter` 核实）。
    - DHCP：`New-NetFirewallRule -DisplayName "guardian-allow-dhcp" -Direction Outbound -Protocol UDP -LocalPort 68 -RemotePort 67 -Action Allow`。
    - 回环和必要的局域网例外<strong>逐项核对</strong>，不要假定默认放行；有则加规则。
-   - <strong>回环用接口，不用 `::1`：</strong>部分 Windows 版本（Issue #13 的 10.0.26200）拒绝 `-RemoteAddress ::1` 或 `::1/128`，报“已指定未指定的多播、广播或环回 IPv6 地址”。改用回环软件接口：先 `Get-NetIPInterface | Where-Object InterfaceAlias -like "Loopback*"` 核实本机唯一的回环接口别名（通常是 `Loopback Pseudo-Interface 1`），再 `New-NetFirewallRule -DisplayName "guardian-allow-loopback" -Direction Outbound -InterfaceAlias "<回环接口别名>" -Action Allow`。读回时 `(Get-NetFirewallRule -DisplayName "guardian-allow-loopback" | Get-NetFirewallInterfaceFilter).InterfaceAlias` 只有一个值时是字符串，不是数组，不要取 `[0]`（会只拿到第一个字符）。
+   - <strong>回环用接口，不用 `::1`：</strong>部分 Windows 版本（如 10.0.26200）拒绝 `-RemoteAddress ::1` 或 `::1/128`，报“已指定未指定的多播、广播或环回 IPv6 地址”。改用回环软件接口：先 `Get-NetIPInterface | Where-Object InterfaceAlias -like "Loopback*"` 核实本机唯一的回环接口别名（通常是 `Loopback Pseudo-Interface 1`），再 `New-NetFirewallRule -DisplayName "guardian-allow-loopback" -Direction Outbound -InterfaceAlias "<回环接口别名>" -Action Allow`。读回时 `(Get-NetFirewallRule -DisplayName "guardian-allow-loopback" | Get-NetFirewallInterfaceFilter).InterfaceAlias` 只有一个值时是字符串，不是数组，不要取 `[0]`（会只拿到第一个字符）。
    - <strong>核心程序路径以正在运行的为准：</strong>`Get-Process | Where-Object Name -like "*mihomo*" | Select-Object Name,Path`。Clash Verge 的服务模式下跑的是服务目录里的核心，不是安装目录里的那个；路径不对，第 4 步之后核心连不上节点，所有经 TUN 的连接都会超时。节点用域名的，按当前解析结果填全部 IP，并给核心解析节点域名所需的 DNS 单独放行。
 4. <strong>最后切换默认出站为阻止（保险丝已就位）：</strong>`Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Block`。切换后立刻验证出口仍通、浏览器可用；不通就按下面“[切换后不通：分层诊断](#windows-fw-layered-diagnosis)”在保险丝时间内查，查不清就回滚，不扩大白名单碰运气。
 5. <strong>故障演练：用 `network_check.py run --failure-drill` 那一次取证代替，不另外手动演一遍。</strong>第 4 步的正常代理通信确认通了才做。工具会提示停一次代理核心、再打开；结果里“故障演练”一项是“停掉代理后连不出去，没有直连”就算通过，同一次取证交给 `egress_verifier.py` 判定（即[替别人交付](#delivery-scope)验收单的“一次取证”）。通过后删除保险丝任务，未通过或没跑就不删。
 6. <strong>回滚：</strong>`Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Allow`，再 `Get-NetFirewallRule -DisplayName "guardian-*" | Remove-NetFirewallRule`；必要时 `netsh advfirewall import "<备份路径>\fw-backup.wfw"` 还原整体。
 7. <strong>更新后复查：</strong>换节点、改端口、更新客户端后，节点 IP 和核心路径可能变，规则要同步更新，否则会断网。
 
-第 1 到 4 步在一台 Windows（10.0.26200，Clash Verge Rev 2.5.2，Issue #13）上跑过，备份、保险丝、加规则、切换和回滚都正常，碰到的 `::1` 被拒和切换后超时已补进上面和下面的诊断；该 Issue 的第 5 步故障演练还没在真机上跑通。后续 [S10](S10-Windows-部署经验与桌面开关复盘)报告了 Win10/Win11 样本的故障阻断结果及新的断网事故；这些是原作者历史实测报告，本次入库未独立复验，浏览器、严格路由和生命周期待办仍按各机器原记录保留。Windows 版本差异大，Agent 首次使用前先在 `-WhatIf` 或只读命令里确认参数和别名。
+<strong>Windows 样本：</strong>第 1 到 4 步在 Windows 10.0.26200、Clash Verge Rev 2.5.2 上通过，涵盖备份、保险丝、加规则、切换和回滚；该样本的第 5 步故障演练还没在真机上跑通。[S10](S10-Windows-部署经验与桌面开关复盘) 另有 Win10/Win11 故障阻断报告，未独立复验；浏览器、严格路由和生命周期待办按原记录保留。首次使用先用 `-WhatIf` 或只读命令确认参数和别名。
 
 <a id="windows-fw-layered-diagnosis"></a>
 ### 切换后不通：分层诊断
@@ -195,9 +197,25 @@ Mac 当前缺少联网前加载强制顺序、换网监控和新网卡自动补�
 
 curl 退出码对照：`6` 解析失败（DNS 层）；`7` 连接被拒或被拦（TCP 层，IPv6 字面地址在核心关了 IPv6 时就是 7，属预期）；`28` 超时（包发出去没回应，最常见是核心到节点被拦）；`35` 或 `60` 是 TLS 层。四步都通过后才进入第 5 步故障演练。
 
+### Windows 更新覆盖与规则替换
+
+更新后、恢复业务前，分别盘点当前包版本／包内主程序与辅助 EXE、包外桌面托管 Code 运行时、Cowork 服务的实际路径与服务身份；组件数不固定。比较新旧清单、签名／包身份、Program/Service/Interface 条件以及 PersistentStore/ActiveStore。新辅助组件或包外运行时未验证时记 unknown，旧路径消失或条件失配记 fail；不能凭旧规则存在或开关 on 自动启动受保护应用。
+
+路径重扫与重绑只能证明当前版本的配置，不能证明更新后的首次联网受保护。持续覆盖须在更新前验证既有默认阻断及例外是否足够，或另行评审版本无关的身份过滤方案；没有这一证据就暂停受保护业务，先验收后恢复。固定包身份、发布者标签仍可能随证书、包身份和网卡变化失效。Guardian Switch 不监控更新、不启动应用。旧应用路径模式不自动发现新增组件，其应用覆盖 unknown 不能当 pass；整机出口模式不依赖 Claude 组件清单，检查完整出站 Allow 集合及审核条件，规则 pass 仍不能代替真实出口验收。
+
+规则替换：先保存精确旧规则与条件的本机回执，保留旧保护；以独立批次创建新规则，使用终止错误处理，逐条核实两种存储中的数量、启用、方向、动作、程序／包／服务、接口、地址和端口。第 N 条创建失败或读回失配时不报成功，只回退本批精确变更，回退失败明确记录并保留回执。完整验收后才按已确认清单撤销旧规则；不要通配清空再重建。来源 S05 的修订示例仅部署当前包路径，不代表完整方案。重启、换网、证书更新、真实 Claude/Cowork 任务分别取证，独立测试程序不能代填。
+
+### Windows Error 5 分诊
+
+`New-NetFirewallRule` 的 `Windows System Error 5 / AccessDenied` 先记录准确阶段（创建、读回或删除）、规则条件类别、令牌是否提升、有效策略与管理限制，以及已有的窄范围对照结果；只读核对也须限定目标。管理员或 SYSTEM 仍拒绝时不能重复解释为“没给管理员权限”，也不能凭此断言安全软件干预或身份字段不支持。没有对照证据就记 unknown，不为诊断自行创建宽泛规则或升级到 SYSTEM。
+
+Windows 原生拒绝、Skill 门禁和 Agent 工具 `blocked by policy` 分开记录。原因不明时保留旧保护、错误摘要及本机回执，停止反复写入。原生 WFP／AppID Tagging 尚非本项目通用后端；引入原生后端需单独评审和授权，不自动绕过管理限制。
+
 ### 查 WFP 丢包记录
 
-想确认是哪条规则拦的，可以查 WFP 事件，全程只读：
+想确认是哪条规则拦的，可以只读查询 WFP 事件；临时启用审计另按下述授权执行：
+
+UDP Send 成功只证明本地提交，不证明送达；请求超时也不能单独证明防火墙阻断。TCP、UDP 分别建立已知可达基线，再结合有效响应或准确匹配的系统丢包证据。使用 5157 时核对测试时间、程序身份、方向、端点、协议（TCP 6／UDP 17）及 FilterRTID 对应的实际过滤器；仅出现同号事件不算证据。恢复对照和临时审计原值分别记录。
 
 - 管理员 PowerShell 里先进入可写的私有目录，或显式指定输出文件：`netsh wfp show netevents file="<私有目录>\netevents.xml"`。不指定时写当前目录，没有写权限就退出码 1、没有文件。
 - 记下退出码，错误输出只记类别（权限不足、参数错误、无输出文件），不贴原文。<strong>查询失败、没生成 XML 或 XML 解析失败都不等于“没有阻断事件”</strong>；输出里有尖括号也可能只是帮助文本。

@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/trace-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/trace-cleanup.md) 自动生成（提交 `d8cc931`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/trace-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/trace-cleanup.md) 自动生成（提交 `ec53265`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 环境痕迹清理：代理、VPN、终端历史里的旧 IP（Agent 提示词）
 
@@ -40,7 +40,7 @@ VPN 客户端通常记着以前连过的服务器地址、连接时间和断开�
 
 ## 3. Shell 历史：只删查 IP 的命令
 
-Shell 历史只记<strong>命令</strong>，不记输出。要删的是查过公网 IP 的那几行，其余历史保留（所有者 2026-10-25 确认）。
+Shell 历史只记<strong>命令</strong>，不记输出。要删的是查过公网 IP 的那几行，其余历史保留（2026-10-25）。
 
 匹配规则（查 IP 和测泄漏的常见站点与命令）：
 

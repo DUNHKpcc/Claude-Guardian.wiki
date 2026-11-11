@@ -1,9 +1,9 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/exit-consistency.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/exit-consistency.md) 自动生成（提交 `d8cc931`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/exit-consistency.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/exit-consistency.md) 自动生成（提交 `ec53265`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # 出口与本机环境一致：TCP 延迟、TCP 指纹、UA
 
-所有者 2026-11-01 提供。本文主要针对<strong>浏览器环境</strong>。<strong>Claude Desktop 最佳还是软路由</strong>（[路线占位，未来补齐](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md#r-router)），补齐前按 [Claude Desktop 的 WebRTC](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block) 在本机做。出口 IP 从哪来见[固定出口 IP 的来源](固定出口-IP-的来源)，浏览器验收见[整机统一出口 5a](整机统一出口-只走-IPv4#browser-acceptance)。
+本文主要针对<strong>浏览器环境</strong>。<strong>Claude Desktop 最佳还是软路由</strong>（[路线占位，未来补齐](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/routes-and-platforms.md#r-router)），补齐前按 [Claude Desktop 的 WebRTC](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/agent-remediation.md#webrtc-block) 在本机做。出口 IP 从哪来见[固定出口 IP 的来源](固定出口-IP-的来源)，浏览器验收见[整机统一出口 5a](整机统一出口-只走-IPv4#browser-acceptance)。
 
 <strong>为什么要一致：UA 声称的系统和浏览器，会被拿来和 TCP 指纹、TLS 指纹、JS 环境等对比，看是否自相矛盾。</strong>经代理访问时，这几层来自两个地方：
 

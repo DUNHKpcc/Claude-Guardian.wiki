@@ -1,5 +1,5 @@
 <!-- generated-by: tools/export_wiki.py -->
-> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `d8cc931`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
+> 本页由仓库 [`skills/claude-guardian/references/windows-cleanup.md`](https://github.com/DUNHKpcc/Claude-Guardian/blob/main/skills/claude-guardian/references/windows-cleanup.md) 自动生成（提交 `ec53265`）。<strong>请到仓库修改，不要直接改 wiki</strong>，否则下次同步会被覆盖。
 
 # Windows：Claude 本机数据清理（Agent 提示词，无内置宿主）
 
@@ -167,4 +167,4 @@ Move-Item -LiteralPath (Join-Path $q 'root-0000') -Destination $orig
 
 ## 10. 限制
 
-没有内置宿主，所以没有进程独占、没有模块自带的哈希清单，也没有终端确认短语，同意靠对话里的明确回复。命令是 PowerShell 的常规用法，<strong>没有在真实 Windows 机器上跑过</strong>；首次使用先用 `-WhatIf`（`Move-Item`、`Copy-Item` 支持）演练。桌面端的 MSIX 数据路径要在审计里看到实际结果后再用。备份放另一个盘、阶段记录、宿主拦截后的停止与交接，来自用户在 Windows（Codex 桌面端，PowerShell 7）上的反馈（issue #16）：那次跨盘复制和校验做完了，删除原件那一步被宿主拒绝；本文改为同盘隔离、不删除原件之后的流程，尚未在真机上重跑。
+没有内置 Windows 清理宿主：无进程独占、模块哈希清单或终端确认短语，操作依赖对话里的明确同意。当前同盘隔离、不删除原件的流程<strong>没有在真实 Windows 机器上跑过</strong>；首次使用先用 `-WhatIf`（`Move-Item`、`Copy-Item` 支持）演练。MSIX 数据路径以本机审计结果为准。
